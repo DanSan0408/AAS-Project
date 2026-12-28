@@ -203,18 +203,88 @@
                             </div>
                         </div>
 
+                        <!-- 2b. Submission Window (Separate from Marking Deadline) -->
+                        <div style="margin-bottom: 24px; padding: 18px 20px; background: var(--ui-bg-subtle); border: 2px solid var(--color-border); border-radius: 10px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                                <label style="margin: 0; font-weight: 700; color: var(--color-secondary); font-size: 0.96rem; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-calendar-alt" style="color: var(--color-primary);"></i> Submission Window (Independent of Marking Deadline)
+                                </label>
+                                <button type="button" id="clearSubmissionDatesBtn" class="btn btn-secondary btn-sm" style="padding: 4px 10px; font-size: 0.8rem;">
+                                    <i class="fas fa-eraser"></i> Clear Dates
+                                </button>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
+                                <div>
+                                    <label for="submissionOpenAt" style="display: block; font-weight: 600; color: var(--color-secondary); margin-bottom: 6px; font-size: 0.88rem;">
+                                        Opens At (Optional)
+                                    </label>
+                                    <input type="datetime-local" id="submissionOpenAt" name="submissionOpenAt"
+                                           th:value="${assessment.submissionOpenAt != null ? #temporals.format(assessment.submissionOpenAt, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                           style="width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 8px; border: 2px solid var(--color-border); font-size: 0.92rem; background: var(--ui-bg-surface);" />
+                                    <small style="display: block; color: var(--ui-text-muted); font-size: 0.8rem; margin-top: 5px;">
+                                        Leave blank to allow uploads immediately.
+                                    </small>
+                                </div>
+                                <div>
+                                    <label for="submissionDeadline" style="display: block; font-weight: 600; color: var(--color-secondary); margin-bottom: 6px; font-size: 0.88rem;">
+                                        Submission Deadline (Optional)
+                                    </label>
+                                    <input type="datetime-local" id="submissionDeadline" name="submissionDeadline"
+                                           th:value="${assessment.submissionDeadline != null ? #temporals.format(assessment.submissionDeadline, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                           style="width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 8px; border: 2px solid var(--color-border); font-size: 0.92rem; background: var(--ui-bg-surface);" />
+                                    <small style="display: block; color: var(--ui-text-muted); font-size: 0.8rem; margin-top: 5px;">
+                                        Controls when student uploads close. Does not affect assessor marking deadlines.
+                                    </small>
+                                </div>
+                            </div>
+                            <div id="dateOrderWarning" style="display: none; color: var(--ui-danger); font-size: 0.82rem; font-weight: 700; margin-top: 10px;">
+                                <i class="fas fa-exclamation-triangle"></i> Submission deadline cannot be earlier than the open date/time.
+                            </div>
+                        </div>
+
                         <!-- 3. Submission Instructions & Prompt -->
                         <div style="margin-bottom: 24px;">
-                            <label for="submissionInstructions" style="display: block; font-weight: 700; color: var(--color-secondary); margin-bottom: 8px; font-size: 0.95rem;">
-                                Submission Instructions &amp; Prompt for Students
-                            </label>
-                            <textarea id="submissionInstructions" name="submissionInstructions" rows="4"
-                                      placeholder="e.g. Please upload your complete project report in PDF format. Ensure all group members' matric numbers are listed on the front cover page."
-                                      style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 2px solid var(--color-border); font-size: 0.95rem; background: var(--ui-bg-surface); resize: vertical;"
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                                <label for="submissionInstructions" style="margin: 0; font-weight: 700; color: var(--color-secondary); font-size: 0.95rem;">
+                                    Submission Instructions &amp; Prompt for Students
+                                </label>
+                                <span id="instructionsCharCount" style="font-size: 0.8rem; color: var(--ui-text-muted); font-weight: 600;">0 characters</span>
+                            </div>
+
+                            <!-- Quick-insert toolbar -->
+                            <div class="instructions-toolbar" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--ui-bg-subtle); border: 2px solid var(--color-border); border-bottom: none; border-radius: 8px 8px 0 0;">
+                                <button type="button" class="btn btn-secondary btn-sm instr-tool-btn" data-action="step" style="padding: 4px 10px; font-size: 0.8rem;">
+                                    <i class="fas fa-list-ol"></i> Add Step
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm instr-tool-btn" data-action="bullet" style="padding: 4px 10px; font-size: 0.8rem;">
+                                    <i class="fas fa-list-ul"></i> Add Bullet
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm instr-tool-btn" data-action="link" style="padding: 4px 10px; font-size: 0.8rem;">
+                                    <i class="fas fa-link"></i> Insert Link
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm instr-tool-btn" data-action="clear" style="padding: 4px 10px; font-size: 0.8rem; margin-left: auto;">
+                                    <i class="fas fa-trash-alt"></i> Clear
+                                </button>
+                            </div>
+
+                            <textarea id="submissionInstructions" name="submissionInstructions" rows="6"
+                                      placeholder="1. Rename your report file to: Report_TeamXX_Name.pdf&#10;2. Upload your PDF report here before the deadline.&#10;3. Paste any SharePoint/Drive URLs on their own line — they become clickable automatically."
+                                      style="width: 100%; min-height: 150px; box-sizing: border-box; padding: 14px 16px; border-radius: 0 0 8px 8px; border: 2px solid var(--color-border); font-size: 0.95rem; line-height: 1.6; background: var(--ui-bg-surface); resize: vertical; font-family: inherit;"
                                       th:text="${assessment.submissionInstructions}"></textarea>
                             <small style="display: block; color: var(--ui-text-muted); font-size: 0.82rem; margin-top: 6px;">
-                                Shown to students as an informative alert banner above the upload dropzone.
+                                <i class="fas fa-info-circle"></i> Line breaks are preserved and URLs (<code>https://...</code>) automatically turn into clickable, wrapped links for students.
                             </small>
+
+                            <!-- Live Student Preview -->
+                            <div id="instructionsPreviewWrapper" style="margin-top: 14px; display: none;">
+                                <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ui-text-muted); margin-bottom: 6px;">
+                                    <i class="fas fa-eye"></i> Live Student Preview
+                                </div>
+                                <div style="background: var(--ui-warning-soft, #FFFBEB); border-left: 3px solid #F59E0B; border-radius: 6px; padding: 12px 16px; font-size: 0.88rem; color: var(--ui-warning, #B45309); display: flex; align-items: flex-start; gap: 10px; line-height: 1.55; max-width: 100%; box-sizing: border-box; overflow: hidden;">
+                                    <i class="fas fa-info-circle" style="flex-shrink: 0; margin-top: 3px;"></i>
+                                    <span id="instructionsPreviewBody" style="flex: 1 1 0%; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; word-break: break-word;"></span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -282,6 +352,116 @@
                         if (sizeWarning) sizeWarning.style.display = 'none';
                     }
                 });
+            }
+
+            // Submission open/deadline validation & clear
+            const openAtInput = document.getElementById('submissionOpenAt');
+            const deadlineInput = document.getElementById('submissionDeadline');
+            const dateOrderWarning = document.getElementById('dateOrderWarning');
+            const clearDatesBtn = document.getElementById('clearSubmissionDatesBtn');
+            const form = document.getElementById('submissionConfigForm');
+
+            function validateDateOrder() {
+                if (!openAtInput || !deadlineInput) return true;
+                const invalid = openAtInput.value && deadlineInput.value && deadlineInput.value < openAtInput.value;
+                if (dateOrderWarning) dateOrderWarning.style.display = invalid ? 'block' : 'none';
+                return !invalid;
+            }
+            if (openAtInput) openAtInput.addEventListener('change', validateDateOrder);
+            if (deadlineInput) deadlineInput.addEventListener('change', validateDateOrder);
+            if (clearDatesBtn) {
+                clearDatesBtn.addEventListener('click', function() {
+                    if (openAtInput) openAtInput.value = '';
+                    if (deadlineInput) deadlineInput.value = '';
+                    validateDateOrder();
+                });
+            }
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    if (!validateDateOrder()) {
+                        e.preventDefault();
+                        deadlineInput.focus();
+                    }
+                });
+            }
+
+            // Instructions editor: auto-resize, char count, toolbar, live preview
+            const instrInput = document.getElementById('submissionInstructions');
+            const charCount = document.getElementById('instructionsCharCount');
+            const previewWrapper = document.getElementById('instructionsPreviewWrapper');
+            const previewBody = document.getElementById('instructionsPreviewBody');
+
+            function escapeHtml(str) {
+                return str
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function linkifyPreview(str) {
+                const escaped = escapeHtml(str);
+                return escaped.replace(/\b(https?:\/\/[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|])/gi,
+                    '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#2563eb;text-decoration:underline;word-break:break-all;">$1</a>');
+            }
+
+            function syncInstructionsUi() {
+                if (!instrInput) return;
+                const val = instrInput.value || '';
+                if (charCount) charCount.textContent = val.length + (val.length === 1 ? ' character' : ' characters');
+                instrInput.style.height = 'auto';
+                instrInput.style.height = Math.max(150, Math.min(instrInput.scrollHeight + 4, 420)) + 'px';
+                if (previewWrapper && previewBody) {
+                    if (val.trim().length > 0) {
+                        previewWrapper.style.display = 'block';
+                        previewBody.innerHTML = linkifyPreview(val.trim());
+                    } else {
+                        previewWrapper.style.display = 'none';
+                        previewBody.innerHTML = '';
+                    }
+                }
+            }
+
+            function insertAtCursor(text) {
+                if (!instrInput) return;
+                const start = instrInput.selectionStart ?? instrInput.value.length;
+                const end = instrInput.selectionEnd ?? instrInput.value.length;
+                const before = instrInput.value.slice(0, start);
+                const after = instrInput.value.slice(end);
+                const needsNewline = before.length > 0 && !before.endsWith('\n');
+                const prefix = needsNewline ? '\n' : '';
+                instrInput.value = before + prefix + text + after;
+                const pos = start + prefix.length + text.length;
+                instrInput.focus();
+                instrInput.setSelectionRange(pos, pos);
+                syncInstructionsUi();
+            }
+
+            document.querySelectorAll('.instr-tool-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const action = this.getAttribute('data-action');
+                    if (action === 'step') {
+                        const existing = (instrInput.value || '').match(/^\s*\d+\.\s/gm);
+                        const nextNum = existing ? existing.length + 1 : 1;
+                        insertAtCursor(nextNum + '. ');
+                    } else if (action === 'bullet') {
+                        insertAtCursor('- ');
+                    } else if (action === 'link') {
+                        const url = window.prompt('Paste URL (https://...):', 'https://');
+                        if (url && url.trim()) insertAtCursor(url.trim());
+                    } else if (action === 'clear') {
+                        if (!instrInput.value || window.confirm('Clear all submission instructions?')) {
+                            instrInput.value = '';
+                            syncInstructionsUi();
+                        }
+                    }
+                });
+            });
+
+            if (instrInput) {
+                instrInput.addEventListener('input', syncInstructionsUi);
+                syncInstructionsUi();
             }
         });
     </script>

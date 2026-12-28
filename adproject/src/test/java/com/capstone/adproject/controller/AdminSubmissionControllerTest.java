@@ -149,6 +149,8 @@ class AdminSubmissionControllerTest {
             100, // Exceeds 50MB ceiling, should be capped to 50
             "Submit IEEE format report",
             null,
+            null,
+            null,
             ra
         );
 
@@ -183,6 +185,8 @@ class AdminSubmissionControllerTest {
             "GROUP",
             30,
             "Shared from Milestone 1",
+            null,
+            null,
             null,
             ra
         );

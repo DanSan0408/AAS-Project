@@ -145,6 +145,9 @@
     padding: 24px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .simple-deliverable-card:hover {
@@ -244,18 +247,36 @@
     background: var(--ui-warning-soft);
     border-left: 3px solid #F59E0B;
     border-radius: 6px;
-    padding: 10px 14px;
+    padding: 12px 16px;
     margin-bottom: 18px;
     font-size: 0.88rem;
     color: var(--ui-warning);
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    line-height: 1.45;
+    gap: 10px;
+    line-height: 1.55;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .simple-instructions-box i {
-    margin-top: 2px;
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.simple-instructions-box span,
+.simple-instructions-box .instructions-content {
+    flex: 1 1 0%;
+    min-width: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.simple-instructions-box a {
+    overflow-wrap: anywhere;
+    word-break: break-all;
 }
 
 /* STATE 1: Submitted Box */

@@ -63,6 +63,12 @@
                             <div class="hotkey-guide-row"><kbd>Ctrl</kbd>+<kbd>&crarr;</kbd><span>Submit</span></div>
                         </div>
                     </div>
+                    <a th:with="desktopUrl=${@environment.getProperty('app.desktop.releases-url', '')}"
+                       th:if="${!#strings.isEmpty(desktopUrl)}"
+                       th:href="${desktopUrl}" target="_blank" rel="noopener noreferrer"
+                       class="sidebar-link" data-desktop-download style="margin-bottom: 6px;">
+                        <i data-desktop-icon class="fas fa-desktop"></i> <span data-desktop-label>Desktop App</span>
+                    </a>
                     <form th:action="@{/logout}" method="post" class="sidebar-logout-form">
                         <button type="submit" class="sidebar-link logout-btn"><span>Logout</span></button>
                     </form>
@@ -74,6 +80,7 @@
     <script th:src="@{/js/sidebar-toggle.js}"></script>
 
     <script th:src="@{/js/ui-core.js}" defer></script>
+    <script th:src="@{/js/desktop-download.js}" defer></script>
         <th:block th:replace="~{fragments/announcement_popup :: popup}"></th:block>
 </th:block>
 </body>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAMS Desktop</title>
+  <style>
+    :root {
+      --primary: #4A0018;
+      --primary-light: #6B0025;
+      --accent: #F8A617;
+      --bg: #F4F2EE;
+      --surface: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --success: #047857;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; color: var(--primary); }
+    .sub { margin: 0 0 20px; font-size: 0.9rem; color: var(--muted); }
+    .status {
+      margin: 0 0 20px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #F8FAFC; }
+    .btn-update { background: var(--success); color: #fff; display: none; }
+    .version { margin-top: 18px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>IAMS Desktop</h1>
+    <p class="sub">Integrated Assessment Management System</p>
+    <div id="status" class="status">Connecting to IAMS portal...</div>
+    <div class="actions">
+      <button id="openBtn" class="btn-primary" type="button">Open Portal</button>
+      <button id="checkUpdateBtn" class="btn-secondary" type="button">Check for Updates</button>
+      <button id="installUpdateBtn" class="btn-update" type="button">Install Update &amp; Restart</button>
+    </div>
+    <div id="version" class="version">v1.0.0</div>
+  </main>
+
+  <script>
+    const invoke = window.__TAURI__?.core?.invoke;
+    const statusEl = document.getElementById('status');
+    const versionEl = document.getElementById('version');
+    const openBtn = document.getElementById('openBtn');
+    const checkUpdateBtn = document.getElementById('checkUpdateBtn');
+    const installUpdateBtn = document.getElementById('installUpdateBtn');
+    let targetUrl = 'https://iams.utm.my';
+
+    async function init() {
+      if (invoke) {
+        try {
+          const cfg = await invoke('get_app_config');
+          targetUrl = cfg.app_url;
+          versionEl.textContent = 'v' + cfg.version;
+        } catch (_) {}
+      }
+      statusEl.textContent = 'Ready — launching ' + targetUrl;
+      setTimeout(() => { window.location.href = targetUrl; }, 600);
+    }
+
+    openBtn.addEventListener('click', () => { window.location.href = targetUrl; });
+
+    checkUpdateBtn.addEventListener('click', async () => {
+      if (!invoke) return;
+      statusEl.textContent = 'Checking for updates...';
+      try {
+        const info = await invoke('check_for_updates');
+        if (info.available) {
+          statusEl.textContent = 'Update v' + info.version + ' available!';
+          installUpdateBtn.style.display = 'inline-block';
+        } else {
+          statusEl.textContent = 'You are on the latest version (v' + info.current_version + ').';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Update check failed: ' + err;
+      }
+    });
+
+    installUpdateBtn.addEventListener('click', async () => {
+      if (!invoke) return;
+      installUpdateBtn.disabled = true;
+      statusEl.textContent = 'Downloading & installing update...';
+      try {
+        await invoke('install_update');
+      } catch (err) {
+        installUpdateBtn.disabled = false;
+        statusEl.textContent = 'Install failed: ' + err;
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

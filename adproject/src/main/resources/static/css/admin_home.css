@@ -268,17 +268,52 @@ body.admin-page .assessment-box:hover {
 body.admin-page .assessment-header {
     display: flex !important;
     justify-content: space-between !important;
-    align-items: flex-start !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 12px 16px !important;
     margin-bottom: 20px !important;
 }
 
 body.admin-page .assessment-header h3 {
     color: var(--color-primary) !important;
-    font-size: 1.5em !important;
+    font-size: 1.35em !important;
     margin: 0 !important;
     font-weight: 700 !important;
     border-bottom: none !important;
     padding-bottom: 0 !important;
+    flex: 1 1 220px !important;
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+}
+
+body.admin-page .assessment-header-buttons {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 1 auto !important;
+    max-width: 100% !important;
+}
+
+body.admin-page .assessment-header-buttons .add-rubric-button {
+    padding: 8px 14px !important;
+    font-size: 0.84rem !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+body.admin-page .rubric-card-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-top: 12px !important;
+}
+
+body.admin-page .rubric-card-actions form {
+    margin: 0 !important;
+    display: inline-flex !important;
 }
 
 body.admin-page .total-marks {
@@ -384,19 +419,7 @@ body.admin-page .rubric-action-btn i,
 body.admin-page .btn-sm i,
 body.admin-page .save-deadlines-button i {
     color: #ffffff !important;
-    margin-right: 6px !important;
-}
-
-body.admin-page .add-rubric-button:hover {
-    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 100%) !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 4px 12px rgba(74, 0, 24, 0.3) !important;
-}
-
-body.admin-page .add-rubric-button[style*="background-color: #9b59b6"],
-body.admin-page .add-rubric-button[style*="background-color: #f7941d"],
-body.admin-page .add-rubric-button[style*="background-color: #e67e22"] {
-    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 100%) !important;
+    margin-right: 0 !important;
 }
 
 body.admin-page .rubric-action-btn {
@@ -408,6 +431,10 @@ body.admin-page .rubric-action-btn {
     cursor: pointer !important;
     border: none !important;
     transition: all 0.2s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    line-height: 1.2 !important;
 }
 
 body.admin-page .edit-btn {
@@ -580,7 +607,14 @@ body.admin-page .deadline-actions {
     padding-top: 14px !important;
     border-top: 1px solid var(--color-border) !important;
     display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
     gap: 8px !important;
+}
+
+body.admin-page .deadline-actions form {
+    margin: 0 !important;
+    display: inline-flex !important;
 }
 
 body.admin-page .no-deadlines-message {
@@ -1184,8 +1218,9 @@ body.admin-page .btn-switch-live:hover {
 
 body.admin-page .live-progress-actions {
     display: flex !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
-    gap: 12px !important;
+    gap: 8px 10px !important;
 }
 
 body.admin-page .live-progress-updated {

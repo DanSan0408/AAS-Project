@@ -117,6 +117,12 @@ public class Assessment {
     @Column(name = "max_file_size_mb")
     private Integer maxFileSizeMb = 50;
 
+    @Column(name = "submission_open_at")
+    private java.time.LocalDateTime submissionOpenAt;
+
+    @Column(name = "submission_deadline")
+    private java.time.LocalDateTime submissionDeadline;
+
     @com.fasterxml.jackson.annotation.JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "submission_source_assessment_id")
@@ -597,5 +603,41 @@ public class Assessment {
         } else {
             this.maxFileSizeMb = maxFileSizeMb != null ? maxFileSizeMb : 50;
         }
+    }
+
+    public java.time.LocalDateTime getSubmissionOpenAt() {
+        return submissionOpenAt;
+    }
+
+    public void setSubmissionOpenAt(java.time.LocalDateTime submissionOpenAt) {
+        this.submissionOpenAt = submissionOpenAt;
+    }
+
+    public java.time.LocalDateTime getSubmissionDeadline() {
+        return submissionDeadline;
+    }
+
+    public void setSubmissionDeadline(java.time.LocalDateTime submissionDeadline) {
+        this.submissionDeadline = submissionDeadline;
+    }
+
+    public java.time.LocalDateTime getEffectiveSubmissionOpenAt() {
+        if (submissionOpenAt != null) {
+            return submissionOpenAt;
+        }
+        if (submissionSourceAssessment != null) {
+            return submissionSourceAssessment.getSubmissionOpenAt();
+        }
+        return null;
+    }
+
+    public java.time.LocalDateTime getEffectiveSubmissionDeadline() {
+        if (submissionDeadline != null) {
+            return submissionDeadline;
+        }
+        if (submissionSourceAssessment != null) {
+            return submissionSourceAssessment.getSubmissionDeadline();
+        }
+        return null;
     }
 }

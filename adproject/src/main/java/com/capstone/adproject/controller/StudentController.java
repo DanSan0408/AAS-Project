@@ -335,6 +335,29 @@ public class StudentController {
         return deadlines.isEmpty() ? null : deadlines.get(0);
     }
 
+    private boolean isSubmissionNotYetOpen(Assessment assessment) {
+        if (assessment == null) return false;
+        java.time.LocalDateTime openAt = assessment.getEffectiveSubmissionOpenAt();
+        return openAt != null && java.time.LocalDateTime.now().isBefore(openAt);
+    }
+
+    private boolean isSubmissionOpen(Assessment assessment) {
+        if (assessment == null) return false;
+        java.time.LocalDateTime openAt = assessment.getEffectiveSubmissionOpenAt();
+        java.time.LocalDateTime deadlineAt = assessment.getEffectiveSubmissionDeadline();
+        if (openAt != null || deadlineAt != null) {
+            java.time.LocalDateTime now = java.time.LocalDateTime.now();
+            if (openAt != null && now.isBefore(openAt)) {
+                return false;
+            }
+            if (deadlineAt != null && now.isAfter(deadlineAt)) {
+                return false;
+            }
+            return true;
+        }
+        return isAssessmentOpen(assessment);
+    }
+
     private boolean isStudentAssignedToAssessment(Student student, Assessment assessment) {
         if (student == null || assessment == null) return false;
         if (studentAssessmentAssignmentRepository.existsByAssessmentAndStudent(assessment, student)) {
@@ -633,6 +656,9 @@ public class StudentController {
 
         Map<Long, Deadline> assessmentDeadlineMap = new HashMap<>();
         Map<Long, Boolean> assessmentOpenMap = new HashMap<>();
+        Map<Long, Boolean> submissionNotYetOpenMap = new HashMap<>();
+        Map<Long, java.time.LocalDateTime> submissionOpenAtMap = new HashMap<>();
+        Map<Long, java.time.LocalDateTime> submissionDeadlineMap = new HashMap<>();
         Map<Long, AssessmentSubmission> submissionMap = new HashMap<>();
         Map<Long, Integer> doodleCountMap = new HashMap<>();
 
@@ -643,8 +669,18 @@ public class StudentController {
 
         for (Assessment assessment : submissionAssessments) {
             doodleCountMap.put(assessment.getId(), 0);
-            boolean isOpen = isAssessmentOpen(assessment);
+            boolean isOpen = isSubmissionOpen(assessment);
             assessmentOpenMap.put(assessment.getId(), isOpen);
+            submissionNotYetOpenMap.put(assessment.getId(), isSubmissionNotYetOpen(assessment));
+
+            java.time.LocalDateTime subOpenAt = assessment.getEffectiveSubmissionOpenAt();
+            if (subOpenAt != null) {
+                submissionOpenAtMap.put(assessment.getId(), subOpenAt);
+            }
+            java.time.LocalDateTime subDeadlineAt = assessment.getEffectiveSubmissionDeadline();
+            if (subDeadlineAt != null) {
+                submissionDeadlineMap.put(assessment.getId(), subDeadlineAt);
+            }
 
             Deadline deadline = getAssessmentDeadline(assessment);
             if (deadline != null) {
@@ -677,6 +713,9 @@ public class StudentController {
         model.addAttribute("course", currentCourse);
         model.addAttribute("assessmentDeadlineMap", assessmentDeadlineMap);
         model.addAttribute("assessmentOpenMap", assessmentOpenMap);
+        model.addAttribute("submissionNotYetOpenMap", submissionNotYetOpenMap);
+        model.addAttribute("submissionOpenAtMap", submissionOpenAtMap);
+        model.addAttribute("submissionDeadlineMap", submissionDeadlineMap);
         model.addAttribute("submissionMap", submissionMap);
         model.addAttribute("doodleCountMap", doodleCountMap);
 
@@ -708,7 +747,8 @@ public class StudentController {
             return "redirect:/student/submissions";
         }
 
-        boolean isOpen = isAssessmentOpen(assessment);
+        boolean isOpen = isSubmissionOpen(assessment);
+        boolean isNotYetOpen = isSubmissionNotYetOpen(assessment);
         Deadline deadline = getAssessmentDeadline(assessment);
         var subOpt = assessmentSubmissionService.getSubmissionForStudent(assessment, currentStudent);
         int doodleCount = subOpt.map(s -> assessmentSubmissionService.getAnnotationsForSubmission(s).size()).orElse(0);
@@ -719,6 +759,9 @@ public class StudentController {
         model.addAttribute("group", currentGroup);
         model.addAttribute("course", assessment.getCourse());
         model.addAttribute("isOpen", isOpen);
+        model.addAttribute("isNotYetOpen", isNotYetOpen);
+        model.addAttribute("submissionOpenAt", assessment.getEffectiveSubmissionOpenAt());
+        model.addAttribute("submissionDeadline", assessment.getEffectiveSubmissionDeadline());
         model.addAttribute("deadline", deadline);
         model.addAttribute("submission", subOpt.orElse(null));
         model.addAttribute("doodleCount", doodleCount);
@@ -761,8 +804,12 @@ public class StudentController {
             return redirectTarget;
         }
 
-        if (!isAssessmentOpen(assessment)) {
-            redirectAttributes.addFlashAttribute("error", "The submission deadline for this assessment has passed.");
+        if (!isSubmissionOpen(assessment)) {
+            if (isSubmissionNotYetOpen(assessment)) {
+                redirectAttributes.addFlashAttribute("error", "Submissions for this assessment have not opened yet.");
+            } else {
+                redirectAttributes.addFlashAttribute("error", "The submission deadline for this assessment has passed.");
+            }
             return redirectTarget;
         }
 
@@ -1761,6 +1808,29 @@ public String viewMyComments(Model model, Principal principal) {
         return "assessment_results";
     }
 
+   private boolean isSafeAnonymousLabel(String label) {
+    if (label == null || label.isBlank()) return false;
+    String trimmed = label.trim();
+    return trimmed.startsWith("Teammate ") || trimmed.equals("Teammate")
+            || trimmed.startsWith("Peer ") || trimmed.equals("Peer")
+            || trimmed.equals("Anonymous");
+}
+
+   private Boolean resolveLiveCommentAnonymity(AssessmentComment comment) {
+    if (comment == null) return null;
+    int idx = comment.getCommentIndex() != null ? comment.getCommentIndex() : 0;
+    if (comment.getRubricId() != null) {
+        return rubricRepository.findById(comment.getRubricId())
+                .map(r -> r.isRubricCommentAnonymous(idx))
+                .orElse(null);
+    }
+    Assessment assessment = comment.getAssessment();
+    if (assessment != null && comment.getRubricAssessmentType() != null) {
+        return assessment.getCommentsAnonymousForType(comment.getRubricAssessmentType(), idx);
+    }
+    return null;
+}
+
    private void setCommentDisplayName(AssessmentComment comment, Student viewingStudent) {
     String anonymousId = comment.getAnonymousIdentifier();
     
@@ -1778,18 +1848,28 @@ public String viewMyComments(Model model, Principal principal) {
             (comment.getEvaluatorType() == AssessmentComment.EvaluatorType.LECTURER ? "Assessor" : "Supervisor"));
         return;
     }
-    
-    if (comment.getAssessmentType() == AssessmentComment.CommentAssessmentType.TEAM
-            && "You (Team Evaluation)".equals(anonymousId)
-            && viewingStudent != null && viewingStudent.getId() != null
-            && !viewingStudent.getId().equals(comment.getEvaluatorId())) {
-        Assessment assessment = comment.getAssessment();
-        Boolean isAnonymous = assessment != null ? assessment.getCommentsAnonymousForType(comment.getRubricAssessmentType()) : null;
-        if (isAnonymous != null && !isAnonymous && comment.getEvaluatorName() != null && !comment.getEvaluatorName().isBlank()) {
-            comment.setDisplayName(comment.getEvaluatorName());
+
+    // Self-evaluation by the viewing student
+    boolean isSelf = viewingStudent != null && viewingStudent.getId() != null
+            && viewingStudent.getId().equals(comment.getEvaluatorId());
+    if (isSelf) {
+        if ("You (Team Evaluation)".equals(anonymousId)) {
+            comment.setDisplayName("You (Team Evaluation)");
         } else {
-            comment.setDisplayName("Teammate");
+            comment.setDisplayName("You (Self)");
         }
+        return;
+    }
+
+    // Live anonymity resolution for student peer/team comments so toggling
+    // anonymous ON/OFF after submissions takes effect immediately.
+    Boolean liveAnonymous = resolveLiveCommentAnonymity(comment);
+    if (Boolean.TRUE.equals(liveAnonymous)) {
+        comment.setDisplayName(isSafeAnonymousLabel(anonymousId) ? anonymousId : "Teammate");
+        return;
+    }
+    if (Boolean.FALSE.equals(liveAnonymous)) {
+        setRealName(comment);
         return;
     }
 
