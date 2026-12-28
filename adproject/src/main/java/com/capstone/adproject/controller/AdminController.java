@@ -954,6 +954,10 @@ public class AdminController {
             @RequestParam(value = "submissionScope", defaultValue = "GROUP") String submissionScope,
             @RequestParam(value = "maxFileSizeMb", defaultValue = "50") Integer maxFileSizeMb,
             @RequestParam(value = "submissionInstructions", required = false) String submissionInstructions,
+            @RequestParam(value = "submissionOpenAt", required = false)
+            @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime submissionOpenAt,
+            @RequestParam(value = "submissionDeadline", required = false)
+            @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) java.time.LocalDateTime submissionDeadline,
             @RequestParam(value = "returnUrl", required = false) String returnUrl,
             RedirectAttributes redirectAttributes) {
 
@@ -975,9 +979,18 @@ public class AdminController {
             assessment.setSubmissionSourceAssessment(null);
         }
 
+        if (requiresSubmission && submissionOpenAt != null && submissionDeadline != null
+                && submissionDeadline.isBefore(submissionOpenAt)) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Submission deadline cannot be earlier than the submission open date and time.");
+            return "redirect:/admin/assessment/" + assessmentId + "/submission-config";
+        }
+
         assessment.setSubmissionTitle(submissionTitle != null && !submissionTitle.trim().isEmpty() ? HtmlSanitizerUtil.sanitizePlainText(submissionTitle.trim()) : null);
         assessment.setSubmissionScope(submissionScope != null ? submissionScope : "GROUP");
         assessment.setSubmissionInstructions(submissionInstructions != null ? HtmlSanitizerUtil.sanitizePlainText(submissionInstructions.trim()) : null);
+        assessment.setSubmissionOpenAt(submissionOpenAt);
+        assessment.setSubmissionDeadline(submissionDeadline);
 
         int cappedMaxMb = maxFileSizeMb != null ? Math.min(Math.max(1, maxFileSizeMb), 50) : 50;
         assessment.setMaxFileSizeMb(cappedMaxMb);

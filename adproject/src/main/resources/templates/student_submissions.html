@@ -118,17 +118,24 @@
                         </div>
 
                         <div class="card-status-badges">
-                            <!-- Due date / Open Badge -->
+                            <!-- Due date / Open / Upcoming / Closed Badge -->
                             <span th:if="${assessmentOpenMap != null and assessmentOpenMap.get(assessment.id)}" class="badge-status open">
                                 <i class="fas fa-calendar-check"></i>
-                                <span th:if="${assessmentDeadlineMap != null and assessmentDeadlineMap.get(assessment.id) != null and assessmentDeadlineMap.get(assessment.id).date != null}">
+                                <span th:if="${submissionDeadlineMap != null and submissionDeadlineMap.get(assessment.id) != null}">
+                                    Due: <strong th:text="${#temporals.format(submissionDeadlineMap.get(assessment.id), 'dd MMM yyyy, HH:mm')}">Date</strong>
+                                </span>
+                                <span th:if="${(submissionDeadlineMap == null or submissionDeadlineMap.get(assessment.id) == null) and assessmentDeadlineMap != null and assessmentDeadlineMap.get(assessment.id) != null and assessmentDeadlineMap.get(assessment.id).date != null}">
                                     Due: <strong th:text="${#dates.format(assessmentDeadlineMap.get(assessment.id).date, 'dd MMM yyyy, HH:mm')}">Date</strong>
                                 </span>
-                                <span th:unless="${assessmentDeadlineMap != null and assessmentDeadlineMap.get(assessment.id) != null and assessmentDeadlineMap.get(assessment.id).date != null}">
+                                <span th:if="${(submissionDeadlineMap == null or submissionDeadlineMap.get(assessment.id) == null) and (assessmentDeadlineMap == null or assessmentDeadlineMap.get(assessment.id) == null or assessmentDeadlineMap.get(assessment.id).date == null)}">
                                     Open
                                 </span>
                             </span>
-                            <span th:unless="${assessmentOpenMap != null and assessmentOpenMap.get(assessment.id)}" class="badge-status closed">
+                            <span th:if="${(assessmentOpenMap == null or !assessmentOpenMap.get(assessment.id)) and submissionNotYetOpenMap != null and submissionNotYetOpenMap.get(assessment.id)}" class="badge-status closed">
+                                <i class="fas fa-clock"></i>
+                                Opens: <strong th:text="${#temporals.format(submissionOpenAtMap.get(assessment.id), 'dd MMM yyyy, HH:mm')}">Date</strong>
+                            </span>
+                            <span th:if="${(assessmentOpenMap == null or !assessmentOpenMap.get(assessment.id)) and (submissionNotYetOpenMap == null or !submissionNotYetOpenMap.get(assessment.id))}" class="badge-status closed">
                                 <i class="fas fa-lock"></i> Closed
                             </span>
                         </div>
@@ -138,7 +145,7 @@
                     <div th:if="${assessment.submissionInstructions != null and !#strings.isEmpty(assessment.submissionInstructions)}" 
                          class="simple-instructions-box">
                         <i class="fas fa-info-circle"></i>
-                        <span th:text="${assessment.submissionInstructions}">Instructions text</span>
+                        <span class="instructions-content" th:utext="${T(com.capstone.adproject.util.HtmlSanitizerUtil).linkify(assessment.submissionInstructions)}">Instructions text</span>
                     </div>
 
                     <!-- STATE 1: ALREADY SUBMITTED -->
@@ -232,10 +239,15 @@
                                 </form>
                             </div>
 
-                            <!-- Closed notice -->
+                            <!-- Closed / Not yet open notice -->
                             <div th:unless="${assessmentOpenMap != null and assessmentOpenMap.get(assessment.id)}" class="closed-notice-box">
-                                <i class="fas fa-lock"></i>
-                                <span>The submission deadline for this assessment has passed. New submissions are no longer accepted.</span>
+                                <i th:class="${submissionNotYetOpenMap != null and submissionNotYetOpenMap.get(assessment.id) ? 'fas fa-clock' : 'fas fa-lock'}"></i>
+                                <span th:if="${submissionNotYetOpenMap != null and submissionNotYetOpenMap.get(assessment.id)}">
+                                    Submissions open on <strong th:text="${#temporals.format(submissionOpenAtMap.get(assessment.id), 'dd MMM yyyy, HH:mm')}">Date</strong>.
+                                </span>
+                                <span th:unless="${submissionNotYetOpenMap != null and submissionNotYetOpenMap.get(assessment.id)}">
+                                    The submission deadline for this assessment has passed. New submissions are no longer accepted.
+                                </span>
                             </div>
                         </div>
                     </div>

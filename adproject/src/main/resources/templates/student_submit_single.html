@@ -79,14 +79,20 @@
                     <div class="card-status-badges">
                         <span th:if="${isOpen}" class="badge-status open">
                             <i class="fas fa-calendar-check"></i>
-                            <span th:if="${deadline != null and deadline.date != null}">
+                            <span th:if="${submissionDeadline != null}">
+                                Due: <strong th:text="${#temporals.format(submissionDeadline, 'dd MMM yyyy, HH:mm')}">Date</strong>
+                            </span>
+                            <span th:if="${submissionDeadline == null and deadline != null and deadline.date != null}">
                                 Due: <strong th:text="${#dates.format(deadline.date, 'dd MMM yyyy, HH:mm')}">Date</strong>
                             </span>
-                            <span th:unless="${deadline != null and deadline.date != null}">
+                            <span th:if="${submissionDeadline == null and (deadline == null or deadline.date == null)}">
                                 Open
                             </span>
                         </span>
-                        <span th:unless="${isOpen}" class="badge-status closed">
+                        <span th:if="${!isOpen and isNotYetOpen}" class="badge-status closed">
+                            <i class="fas fa-clock"></i> Opens: <strong th:text="${#temporals.format(submissionOpenAt, 'dd MMM yyyy, HH:mm')}">Date</strong>
+                        </span>
+                        <span th:if="${!isOpen and !isNotYetOpen}" class="badge-status closed">
                             <i class="fas fa-lock"></i> Closed
                         </span>
                     </div>
@@ -96,7 +102,7 @@
                 <div th:if="${assessment.submissionInstructions != null and !#strings.isEmpty(assessment.submissionInstructions)}" 
                      class="simple-instructions-box">
                     <i class="fas fa-info-circle"></i>
-                    <span th:text="${assessment.submissionInstructions}">Instructions text</span>
+                    <span class="instructions-content" th:utext="${T(com.capstone.adproject.util.HtmlSanitizerUtil).linkify(assessment.submissionInstructions)}">Instructions text</span>
                 </div>
 
                 <!-- Multi-assessment Shared Report Info Banner -->
@@ -204,10 +210,15 @@
                             </form>
                         </div>
 
-                        <!-- Closed notice -->
+                        <!-- Closed / Not yet open notice -->
                         <div th:unless="${isOpen}" class="closed-notice-box">
-                            <i class="fas fa-lock"></i>
-                            <span>The submission deadline for this assessment has passed. New submissions are no longer accepted.</span>
+                            <i th:class="${isNotYetOpen ? 'fas fa-clock' : 'fas fa-lock'}"></i>
+                            <span th:if="${isNotYetOpen}">
+                                Submissions open on <strong th:text="${#temporals.format(submissionOpenAt, 'dd MMM yyyy, HH:mm')}">Date</strong>.
+                            </span>
+                            <span th:unless="${isNotYetOpen}">
+                                The submission deadline for this assessment has passed. New submissions are no longer accepted.
+                            </span>
                             <a th:href="@{/student/submissions}" class="btn-action outline" style="margin-left: 12px;">
                                 <i class="fas fa-arrow-left"></i> Back to Submissions
                             </a>

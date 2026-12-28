@@ -72,6 +72,14 @@
             <li class="sidebar-item" sec:authorize="hasRole('ROLE_LECTURER')">
                 <a th:href="@{/lecturer/home}" class="sidebar-link"><span>Switch to Assessor</span></a>
             </li>
+            <li class="sidebar-item"
+                th:with="desktopUrl=${@environment.getProperty('app.desktop.releases-url', '')}"
+                th:if="${!#strings.isEmpty(desktopUrl)}"
+                data-desktop-download>
+                <a th:href="${desktopUrl}" target="_blank" rel="noopener noreferrer" class="sidebar-link">
+                    <i data-desktop-icon class="fas fa-desktop"></i> <span data-desktop-label>Desktop App</span>
+                </a>
+            </li>
             <li class="sidebar-item" sec:authorize="hasRole('ROLE_SUPER_ADMIN')">
                 <a th:href="@{/superadmin/home}" class="sidebar-link"><span>Back to Super Admin</span></a>
             </li>
@@ -100,6 +108,7 @@
     <script th:src="@{/js/theme-switcher.js}"></script>
     <script th:src="@{/js/sidebar-toggle.js}"></script>
     <script th:src="@{/js/ui-core.js}" defer></script>
+    <script th:src="@{/js/desktop-download.js}" defer></script>
 
         <th:block th:replace="~{fragments/announcement_popup :: popup}"></th:block>
 </th:block>

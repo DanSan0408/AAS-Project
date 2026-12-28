@@ -2418,3 +2418,35 @@ html[data-theme="dark"] #btn-run-team-audit {
     background: var(--ui-brand) !important;
     color: var(--ui-on-brand) !important;
 }
+
+/* ==========================================================================
+   Global Action-Group & Button Wrap Safeguards (Anti-Overlap)
+   ========================================================================== */
+.action-buttons,
+.comment-item-actions,
+.button-group,
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-buttons form,
+.comment-item-actions form,
+.button-group form {
+    margin: 0;
+    display: inline-flex;
+}
+
+.action-buttons > a,
+.action-buttons > button,
+.action-buttons form > button,
+.comment-item-actions > a,
+.comment-item-actions form > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}

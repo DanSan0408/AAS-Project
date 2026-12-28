@@ -76,7 +76,10 @@ public class AssessmentCommentService {
         
         for (AssessmentComment comment : peerComments) {
             if (comment.getEvaluatorId().equals(evaluatorId)) {
-                return comment.getAnonymousIdentifier();
+                String existing = comment.getAnonymousIdentifier();
+                if (existing != null && (existing.startsWith("Teammate ") || existing.startsWith("Peer "))) {
+                    return existing;
+                }
             }
         }
         
@@ -102,7 +105,10 @@ public class AssessmentCommentService {
                 .collect(Collectors.toList());
 
         if (!existingComments.isEmpty()) {
-            return existingComments.get(0).getAnonymousIdentifier();
+            String existing = existingComments.get(0).getAnonymousIdentifier();
+            if (existing != null && (existing.startsWith("Teammate ") || existing.startsWith("Peer "))) {
+                return existing;
+            }
         }
         
         List<AssessmentComment> allRubricComments = commentRepository.findPeerCommentsForStudentInAssessment(
