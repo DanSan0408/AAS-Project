@@ -9,6 +9,7 @@ import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -42,6 +43,14 @@ public class AnnouncementAdvice {
 
     private final AnnouncementService announcementService;
     private final CourseScopeService courseScopeService;
+
+    @Value("${app.desktop.releases-url:https://github.com/DanSan0408/AAS-Project/releases/latest}")
+    private String desktopReleasesUrl;
+
+    @ModelAttribute("desktopReleasesUrl")
+    public String desktopReleasesUrl() {
+        return desktopReleasesUrl != null ? desktopReleasesUrl.trim() : "";
+    }
 
     public AnnouncementAdvice(AnnouncementService announcementService, CourseScopeService courseScopeService) {
         this.announcementService = announcementService;

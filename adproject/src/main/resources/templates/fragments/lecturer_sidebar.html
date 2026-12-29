@@ -63,9 +63,8 @@
                             <div class="hotkey-guide-row"><kbd>Ctrl</kbd>+<kbd>&crarr;</kbd><span>Submit</span></div>
                         </div>
                     </div>
-                    <a th:with="desktopUrl=${@environment.getProperty('app.desktop.releases-url', '')}"
-                       th:if="${!#strings.isEmpty(desktopUrl)}"
-                       th:href="${desktopUrl}" target="_blank" rel="noopener noreferrer"
+                    <a th:if="${desktopReleasesUrl != null and !#strings.isEmpty(desktopReleasesUrl)}"
+                       th:href="${desktopReleasesUrl}" target="_blank" rel="noopener noreferrer"
                        class="sidebar-link" data-desktop-download style="margin-bottom: 6px;">
                         <i data-desktop-icon class="fas fa-desktop"></i> <span data-desktop-label>Desktop App</span>
                     </a>

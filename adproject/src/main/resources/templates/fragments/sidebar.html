@@ -73,10 +73,9 @@
                 <a th:href="@{/lecturer/home}" class="sidebar-link"><span>Switch to Assessor</span></a>
             </li>
             <li class="sidebar-item"
-                th:with="desktopUrl=${@environment.getProperty('app.desktop.releases-url', '')}"
-                th:if="${!#strings.isEmpty(desktopUrl)}"
+                th:if="${desktopReleasesUrl != null and !#strings.isEmpty(desktopReleasesUrl)}"
                 data-desktop-download>
-                <a th:href="${desktopUrl}" target="_blank" rel="noopener noreferrer" class="sidebar-link">
+                <a th:href="${desktopReleasesUrl}" target="_blank" rel="noopener noreferrer" class="sidebar-link">
                     <i data-desktop-icon class="fas fa-desktop"></i> <span data-desktop-label>Desktop App</span>
                 </a>
             </li>

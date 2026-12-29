@@ -67,10 +67,9 @@
             </a>
         </li>
 
-        <li th:with="desktopUrl=${@environment.getProperty('app.desktop.releases-url', '')}"
-            th:if="${!#strings.isEmpty(desktopUrl)}"
+        <li th:if="${desktopReleasesUrl != null and !#strings.isEmpty(desktopReleasesUrl)}"
             data-desktop-download>
-            <a th:href="${desktopUrl}" target="_blank" rel="noopener noreferrer">
+            <a th:href="${desktopReleasesUrl}" target="_blank" rel="noopener noreferrer">
                 <i data-desktop-icon class="fas fa-desktop"></i> <span data-desktop-label>Desktop App</span>
             </a>
         </li>
