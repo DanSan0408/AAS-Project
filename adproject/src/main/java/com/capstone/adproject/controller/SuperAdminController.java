@@ -22,6 +22,7 @@ import com.capstone.adproject.model.Announcement;
 import com.capstone.adproject.model.Course;
 import com.capstone.adproject.model.Lecturer;
 import com.capstone.adproject.service.AlertingService;
+import com.capstone.adproject.service.DailyHealthReportService;
 import com.capstone.adproject.service.AnnouncementService;
 import com.capstone.adproject.service.AssessmentCommentService;
 import com.capstone.adproject.service.CommentScanScheduler;
