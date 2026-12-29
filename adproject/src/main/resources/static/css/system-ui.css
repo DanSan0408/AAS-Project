@@ -2450,3 +2450,112 @@ html[data-theme="dark"] #btn-run-team-audit {
     white-space: nowrap;
     flex-shrink: 0;
 }
+
+/* ==========================================================================
+   Skeleton Loaders & Lazy-Load Progressive Reveal
+   ========================================================================== */
+@keyframes uiSkeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.ui-skeleton {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        var(--ui-bg-subtle, #e5e7eb) 25%,
+        var(--ui-border, #f3f4f6) 50%,
+        var(--ui-bg-subtle, #e5e7eb) 75%
+    );
+    background-size: 200% 100%;
+    animation: uiSkeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.ui-skeleton-line {
+    height: 14px;
+    margin: 6px 0;
+    width: 100%;
+}
+
+.ui-skeleton-line.short { width: 45%; }
+.ui-skeleton-line.medium { width: 72%; }
+
+.ui-skeleton-card {
+    height: 96px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+
+.ui-img-loading {
+    background: var(--ui-bg-subtle, #e5e7eb);
+    opacity: 0.35;
+    transition: opacity 0.25s ease;
+}
+
+.ui-img-loaded {
+    opacity: 1;
+}
+
+[data-lazy-section] {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+[data-lazy-section].is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-skeleton { animation: none; }
+    [data-lazy-section] { opacity: 1; transform: none; transition: none; }
+}
+
+/* Global Delayed Page-Transition Skeleton Overlay */
+.ui-page-skeleton {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9990;
+    background: var(--ui-bg-canvas, #F4F2EE);
+    padding: 32px 40px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+    overflow: hidden;
+}
+
+.ui-page-skeleton.is-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.ui-page-skeleton-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.ui-page-skeleton-header {
+    height: 56px;
+    border-radius: 12px;
+}
+
+.ui-page-skeleton-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.ui-page-skeleton-block {
+    background: var(--ui-bg-surface, #FFFFFF);
+    border: 1px solid var(--ui-border, #E5E7EB);
+    border-radius: 12px;
+    padding: 20px;
+}
