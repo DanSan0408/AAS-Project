@@ -44,6 +44,9 @@ public class SuperAdminController {
     private final AssessmentCommentService commentService;
     private final CommentScanScheduler commentScanScheduler;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private DailyHealthReportService dailyHealthReportService;
+
     public SuperAdminController(SuperAdminService superAdminService, MonitoringService monitoringService,
                                 AlertingService alertingService, LegacyColumnCleanupMigrationRunner schemaGuard,
                                 AnnouncementService announcementService, AssessmentCommentService commentService,
@@ -65,7 +68,43 @@ public class SuperAdminController {
         model.addAttribute("emailAlertConfigured", alertingService.isEmailAlertConfigured());
         model.addAttribute("schemaCheckedAt", MonitoringService.formatUtc(schemaGuard.getLastRunAt()));
         model.addAttribute("superAdminUsername", getLoggedInUsername());
+        if (dailyHealthReportService != null) {
+            model.addAttribute("dailyReportSettings", dailyHealthReportService.getSettings());
+        }
         return "superadmin_monitoring";
+    }
+
+    @PostMapping("/monitoring/daily-report/save")
+    public String saveDailyReportSchedule(
+            @RequestParam(value = "enabled", defaultValue = "false") boolean enabled,
+            @RequestParam(value = "frequency", defaultValue = "DAILY") String frequency,
+            @RequestParam(value = "sendTime", defaultValue = "09:00") String sendTime,
+            @RequestParam(value = "dayOfWeek", defaultValue = "MONDAY") String dayOfWeek,
+            @RequestParam(value = "timezone", defaultValue = "Asia/Kuala_Lumpur") String timezone,
+            RedirectAttributes redirectAttributes) {
+        if (dailyHealthReportService == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Daily report service is not available.");
+            return "redirect:/superadmin/monitoring";
+        }
+        var saved = dailyHealthReportService.saveSettings(enabled, frequency, sendTime, dayOfWeek, timezone, getLoggedInUsername());
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Summary report schedule saved (" + (saved.isEnabled() ? saved.getFrequency() + " at " + saved.getSendTime() + " " + saved.getTimezone() : "Disabled") + ").");
+        return "redirect:/superadmin/monitoring";
+    }
+
+    @PostMapping("/monitoring/daily-report/send-now")
+    public String sendDailyReportNow(RedirectAttributes redirectAttributes) {
+        if (dailyHealthReportService == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Daily report service is not available.");
+            return "redirect:/superadmin/monitoring";
+        }
+        boolean sent = dailyHealthReportService.sendNow();
+        if (sent) {
+            redirectAttributes.addFlashAttribute("successMessage", "Summary report sent to Telegram.");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Could not send summary report. Check Telegram configuration.");
+        }
+        return "redirect:/superadmin/monitoring";
     }
 
     @PostMapping("/monitoring/test-alert")

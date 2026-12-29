@@ -89,6 +89,67 @@
                 </div>
             </section>
 
+            <!-- Scheduled Telegram Summary Report -->
+            <section aria-labelledby="dailyReportTitle" th:if="${dailyReportSettings != null}">
+                <h2 id="dailyReportTitle" class="mon-section-title">Scheduled Telegram Summary Report</h2>
+                <div class="mon-panel">
+                    <p class="mon-note">
+                        Sends a server health, resource usage, error, application metrics, and AI/DeepSeek balance summary to Telegram.
+                        <span th:if="${dailyReportSettings.lastSentAt != null}">
+                            Last sent: <strong th:text="${#temporals.format(dailyReportSettings.lastSentAt, 'dd MMM yyyy, HH:mm')}">never</strong>.
+                        </span>
+                    </p>
+                    <form th:action="@{/superadmin/monitoring/daily-report/save}" method="post" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; align-items: end; margin-bottom: 14px;">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
+                            <input type="checkbox" name="enabled" value="true" th:checked="${dailyReportSettings.enabled}" />
+                            Enable Scheduled Report
+                        </label>
+                        <div>
+                            <label for="reportFrequency" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Frequency</label>
+                            <select id="reportFrequency" name="frequency" class="form-control" style="width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--ui-border-strong, #cbd5e1);">
+                                <option value="DAILY" th:selected="${dailyReportSettings.frequency == 'DAILY'}">Daily</option>
+                                <option value="EVERY_12_HOURS" th:selected="${dailyReportSettings.frequency == 'EVERY_12_HOURS'}">Every 12 Hours</option>
+                                <option value="EVERY_6_HOURS" th:selected="${dailyReportSettings.frequency == 'EVERY_6_HOURS'}">Every 6 Hours</option>
+                                <option value="WEEKLY" th:selected="${dailyReportSettings.frequency == 'WEEKLY'}">Weekly</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="reportSendTime" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Check &amp; Send Time</label>
+                            <input type="time" id="reportSendTime" name="sendTime" th:value="${dailyReportSettings.sendTime}" required
+                                   style="width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--ui-border-strong, #cbd5e1);" />
+                        </div>
+                        <div>
+                            <label for="reportDayOfWeek" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Day (if Weekly)</label>
+                            <select id="reportDayOfWeek" name="dayOfWeek" class="form-control" style="width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--ui-border-strong, #cbd5e1);">
+                                <option value="MONDAY" th:selected="${dailyReportSettings.dayOfWeek == 'MONDAY'}">Monday</option>
+                                <option value="TUESDAY" th:selected="${dailyReportSettings.dayOfWeek == 'TUESDAY'}">Tuesday</option>
+                                <option value="WEDNESDAY" th:selected="${dailyReportSettings.dayOfWeek == 'WEDNESDAY'}">Wednesday</option>
+                                <option value="THURSDAY" th:selected="${dailyReportSettings.dayOfWeek == 'THURSDAY'}">Thursday</option>
+                                <option value="FRIDAY" th:selected="${dailyReportSettings.dayOfWeek == 'FRIDAY'}">Friday</option>
+                                <option value="SATURDAY" th:selected="${dailyReportSettings.dayOfWeek == 'SATURDAY'}">Saturday</option>
+                                <option value="SUNDAY" th:selected="${dailyReportSettings.dayOfWeek == 'SUNDAY'}">Sunday</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="reportTimezone" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Timezone</label>
+                            <select id="reportTimezone" name="timezone" class="form-control" style="width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--ui-border-strong, #cbd5e1);">
+                                <option value="Asia/Kuala_Lumpur" th:selected="${dailyReportSettings.timezone == 'Asia/Kuala_Lumpur'}">Malaysia (Asia/Kuala_Lumpur)</option>
+                                <option value="Asia/Singapore" th:selected="${dailyReportSettings.timezone == 'Asia/Singapore'}">Singapore (Asia/Singapore)</option>
+                                <option value="UTC" th:selected="${dailyReportSettings.timezone == 'UTC'}">UTC</option>
+                            </select>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="submit" class="btn btn-primary">Save Schedule</button>
+                        </div>
+                    </form>
+                    <form th:action="@{/superadmin/monitoring/daily-report/send-now}" method="post" style="display: inline-block;">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <button type="submit" class="btn btn-secondary">Send Summary Now</button>
+                    </form>
+                </div>
+            </section>
+
             <!-- Schema guard -->
             <section aria-labelledby="schemaTitle">
                 <h2 id="schemaTitle" class="mon-section-title">Database schema guard</h2>

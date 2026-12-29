@@ -9,6 +9,7 @@ message (those can hold student text or keys).
 """
 import json
 import logging
+import os
 import threading
 import time
 import urllib.parse
@@ -20,8 +21,16 @@ from app.config import settings
 logger = logging.getLogger("ai_service.alerts")
 
 COALESCE_SECONDS = 300
+BILLING_COALESCE_SECONDS = int(os.environ.get("AI_BILLING_ALERT_COOLDOWN_SECONDS", "86400"))
 WINDOW_SECONDS = 600
 MAX_PER_WINDOW = 20
+
+
+def _coalesce_for(kind: str) -> int:
+    lower = (kind or "").lower()
+    if "http402" in lower or "billing" in lower or "balance" in lower:
+        return BILLING_COALESCE_SECONDS
+    return COALESCE_SECONDS
 
 
 def _post_to_telegram(token: str, chat_id: str, text: str) -> bool:
@@ -66,7 +75,8 @@ class Alerter:
             now = self._clock()
             self._sample[kind] = text
             last = self._last_sent.get(kind)
-            due = last is None or now - last >= COALESCE_SECONDS
+            cooldown = _coalesce_for(kind)
+            due = last is None or now - last >= cooldown
             if due and self._flood_allows(now):
                 message = text
                 if self._suppressed.get(kind):
@@ -80,8 +90,8 @@ class Alerter:
                 self._suppressed[kind] = self._suppressed.get(kind, 0) + 1
                 if due:
                     self._held_back += 1
-                if self._suppressed[kind] == 1 and self._background and last is not None:
-                    self._schedule_flush(max(1.0, COALESCE_SECONDS - (now - last)))
+                if self._suppressed[kind] == 1 and self._background and last is not None and cooldown <= COALESCE_SECONDS:
+                    self._schedule_flush(max(1.0, cooldown - (now - last)))
         if message:
             self._dispatch(message)
 
@@ -91,7 +101,7 @@ class Alerter:
         with self._lock:
             now = self._clock()
             for kind, count in list(self._suppressed.items()):
-                if count > 0 and now - self._last_sent.get(kind, 0) >= COALESCE_SECONDS and self._flood_allows(now):
+                if count > 0 and now - self._last_sent.get(kind, 0) >= _coalesce_for(kind) and self._flood_allows(now):
                     messages.append(f"{self._sample.get(kind, kind)}\n+{count} more like this since the last alert")
                     self._suppressed[kind] = 0
                     self._last_sent[kind] = now
