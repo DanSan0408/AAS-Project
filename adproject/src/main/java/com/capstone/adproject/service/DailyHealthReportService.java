@@ -196,13 +196,8 @@ public class DailyHealthReportService {
         }
     }
 
-    private static String levelIcon(MonitoringService.Level level) {
-        if (level == null) return "⚪";
-        return switch (level) {
-            case UP -> "🟢";
-            case WARN -> "🟡";
-            case DOWN -> "🔴";
-        };
+    private static String statusMark(MonitoringService.Level level) {
+        return level == MonitoringService.Level.UP ? "✅" : "❌";
     }
 
     public String buildDailyReport() {
@@ -212,39 +207,40 @@ public class DailyHealthReportService {
         Snapshot snap = monitoringService.snapshot();
 
         StringBuilder sb = new StringBuilder();
-        sb.append("📋 IAMS Daily Summary Report\n");
-        sb.append("🌐 Env: ").append(environmentLabel).append("  |  🕒 ").append(timestamp).append("\n");
-        sb.append("━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n");
+        sb.append("IAMS DAILY SUMMARY REPORT\n");
+        sb.append("Environment: ").append(environmentLabel).append("\n");
+        sb.append("Generated: ").append(timestamp).append("\n");
+        sb.append("----------------------------------------\n\n");
 
-        // 1. Server Health & Resources
-        sb.append("🖥️ SERVER & INFRASTRUCTURE\n");
-        sb.append(levelIcon(snap.overall())).append(" Overall: ").append(snap.overall())
-                .append("  |  ⏱️ Uptime: ").append(snap.uptimeText()).append("\n");
-        sb.append("🏷️ Build: ").append(snap.revision())
-                .append("  |  ☕ Java ").append(snap.javaVersion()).append("\n");
-        sb.append("🧠 Heap: ").append(snap.heapUsedMb()).append("/").append(snap.heapMaxMb())
+        // 1. Server & Infrastructure
+        sb.append("1. SERVER & INFRASTRUCTURE\n");
+        sb.append("- Overall Status: ").append(statusMark(snap.overall())).append(" ").append(snap.overall()).append("\n");
+        sb.append("- Uptime: ").append(snap.uptimeText()).append(" | Build: ").append(snap.revision())
+                .append(" | Java ").append(snap.javaVersion()).append("\n");
+        sb.append("- Memory (Heap): ").append(snap.heapUsedMb()).append(" / ").append(snap.heapMaxMb())
                 .append(" MB (").append(snap.heapPercent()).append("%)\n");
         double diskUsedGb = Math.max(0, snap.diskTotalMb() - snap.diskFreeMb()) / 1024.0;
         double diskTotalGb = snap.diskTotalMb() / 1024.0;
         double diskFreeGb = snap.diskFreeMb() / 1024.0;
         sb.append(String.format(Locale.ROOT,
-                "💾 Disk: %.1f/%.1f GB (%d%% used, %.1f GB free)\n",
+                "- Disk Usage: %.1f / %.1f GB (%d%% used, %.1f GB free)\n",
                 diskUsedGb, diskTotalGb, snap.diskUsedPercent(), diskFreeGb));
         double loadPct = snap.processors() > 0 && snap.loadAverage() >= 0
                 ? (snap.loadAverage() * 100.0 / snap.processors())
                 : -1.0;
         sb.append(String.format(Locale.ROOT,
-                "⚙️ CPU Load: %s (%d cores)  |  🧵 Threads: %d\n",
+                "- CPU Load: %s (%d cores) | Threads: %d\n",
                 loadPct >= 0 ? String.format(Locale.ROOT, "%.2f (%.0f%%)", snap.loadAverage(), loadPct) : "n/a",
                 snap.processors(), snap.threads()));
+        sb.append("- Component Checks:\n");
         for (Check check : snap.checks()) {
-            sb.append("  ").append(levelIcon(check.level())).append(" ")
+            sb.append("  * ").append(statusMark(check.level())).append(" ")
                     .append(check.name()).append(": ").append(check.level());
             if (check.latencyMs() != null) {
-                sb.append(" (").append(check.latencyMs()).append("ms)");
+                sb.append(" (").append(check.latencyMs()).append(" ms)");
             }
             if (check.level() != MonitoringService.Level.UP && check.detail() != null && !check.detail().isBlank()) {
-                sb.append(" — ").append(check.detail());
+                sb.append(" - ").append(check.detail());
             }
             sb.append("\n");
         }
@@ -254,25 +250,25 @@ public class DailyHealthReportService {
         List<ErrorEvent> recent24h = snap.recentErrors().stream()
                 .filter(e -> e.at() != null && e.at().isAfter(cutoff24h))
                 .toList();
-        sb.append("\n🚨 ERRORS & RELIABILITY\n");
-        sb.append("• 5xx: ").append(snap.serverErrors())
-                .append("  |  4xx: ").append(snap.clientErrors())
-                .append("  |  Schema: ").append(snap.schemaIncidents())
-                .append("  |  Last 24h: ").append(recent24h.size()).append("\n");
+        sb.append("\n2. ERRORS & RELIABILITY\n");
+        sb.append("- 5xx Server Errors: ").append(snap.serverErrors()).append("\n");
+        sb.append("- 4xx Client Errors: ").append(snap.clientErrors()).append("\n");
+        sb.append("- Schema Incidents: ").append(snap.schemaIncidents()).append("\n");
+        sb.append("- Errors in Last 24h: ").append(recent24h.size()).append("\n");
         if (recent24h.isEmpty()) {
-            sb.append("  ✅ No server errors recorded in the last 24h.\n");
+            sb.append("  * ✅ No server errors recorded in the last 24h.\n");
         } else {
             int shown = Math.min(5, recent24h.size());
             for (int i = 0; i < shown; i++) {
                 ErrorEvent e = recent24h.get(i);
-                sb.append("  ⚠️ [").append(e.status()).append("] ")
+                sb.append("  * ❌ [").append(e.status()).append("] ")
                         .append(e.method()).append(" ").append(e.path())
-                        .append(" — ").append(e.exceptionShort()).append("\n");
+                        .append(" - ").append(e.exceptionShort()).append("\n");
             }
         }
 
-        // 3. Application Activity & Totals
-        sb.append("\n📊 APPLICATION METRICS\n");
+        // 3. Application Metrics
+        sb.append("\n3. APPLICATION METRICS\n");
         long courses = queryLong("SELECT COUNT(*) FROM courses");
         long assessments = queryLong("SELECT COUNT(*) FROM assessment");
         long groups = queryLong("SELECT COUNT(*) FROM project_group");
@@ -289,40 +285,41 @@ public class DailyHealthReportService {
         long upcomingDeadlines = queryLong("SELECT COUNT(*) FROM deadlines WHERE date BETWEEN NOW() AND NOW() + INTERVAL 72 HOUR");
         long upcomingSubDeadlines = queryLong("SELECT COUNT(*) FROM assessment WHERE submission_deadline BETWEEN NOW() AND NOW() + INTERVAL 72 HOUR");
 
-        sb.append("📚 Courses: ").append(courses)
-                .append("  |  📝 Assessments: ").append(assessments)
-                .append("  |  👥 Groups: ").append(groups).append("\n");
-        sb.append("🎓 Users: ").append(students).append(" students, ").append(assessors).append(" assessors\n");
+        sb.append("- Courses: ").append(courses)
+                .append(" | Assessments: ").append(assessments)
+                .append(" | Groups: ").append(groups).append("\n");
+        sb.append("- Users: ").append(students).append(" students, ").append(assessors).append(" assessors\n");
         if (pendingStudentWelcome > 0 || pendingAssessorWelcome > 0) {
-            sb.append("✉️ Unsent Welcome Emails: ").append(pendingStudentWelcome)
+            sb.append("- Unsent Welcome Emails: ❌ ").append(pendingStudentWelcome)
                     .append(" students, ").append(pendingAssessorWelcome).append(" assessors\n");
+        } else {
+            sb.append("- Unsent Welcome Emails: ✅ 0\n");
         }
         sb.append(String.format(Locale.ROOT,
-                "📄 Reports: +%d (24h)  |  %d total (%.1f MB stored)\n",
+                "- Report Submissions: +%d (last 24h) | %d total (%.1f MB stored)\n",
                 submissions24h, totalSubmissions, submissionBytes / 1048576.0));
-        sb.append("✏️ Marks: ").append(totalMarks)
-                .append("  |  💬 Comments: ").append(totalComments)
-                .append(" (").append(pendingComments).append(" pending)\n");
-        sb.append("⏰ Upcoming Deadlines (72h): ").append(upcomingDeadlines)
+        sb.append("- Evaluations: ").append(totalMarks).append(" marks | ")
+                .append(totalComments).append(" comments (").append(pendingComments).append(" pending)\n");
+        sb.append("- Upcoming Deadlines (72h): ").append(upcomingDeadlines)
                 .append(" marking, ").append(upcomingSubDeadlines).append(" report submission\n");
 
-        // 4. AI Service & DeepSeek Balance
-        sb.append("\n🤖 AI SERVICE & BALANCE\n");
+        // 4. AI Service & Balance
+        sb.append("\n4. AI SERVICE & BALANCE\n");
         try {
             AiUsageReport usage = aiUsageService.report(1);
             AiUsageReport.Totals period = usage.period();
             BigDecimal mtdSpend = usage.monthToDate().costUsd();
             BigDecimal budget = aiUsageSettingsService.monthlyBudgetUsd();
-            sb.append("• 24h Requests: ").append(period.requests())
-                    .append("  |  ⚡ Cache hits: ").append(period.cacheHits())
-                    .append("  |  ❌ Failures: ").append(period.failedCalls()).append("\n");
-            sb.append("💰 MTD Spend: $").append(mtdSpend != null ? mtdSpend.toPlainString() : "0.00");
+            sb.append("- Last 24h: ").append(period.requests()).append(" requests | ")
+                    .append(period.cacheHits()).append(" cache hits | ")
+                    .append(period.failedCalls()).append(" failed calls\n");
+            sb.append("- MTD Spend: $").append(mtdSpend != null ? mtdSpend.toPlainString() : "0.00");
             if (budget != null && budget.compareTo(BigDecimal.ZERO) > 0) {
                 sb.append(" / $").append(budget.toPlainString()).append(" budget");
             }
             sb.append("\n");
         } catch (Exception e) {
-            sb.append("• AI usage stats unavailable\n");
+            sb.append("- AI Usage: ❌ unavailable\n");
         }
 
         try {
@@ -336,17 +333,18 @@ public class DailyHealthReportService {
                             || total <= 0.0
                             || (lowThreshold != null && total < lowThreshold.doubleValue());
                     sb.append(String.format(Locale.ROOT,
-                            "%s %s Balance: %.2f %s%s\n",
-                            low ? "🔴" : "🟢",
-                            balance.provider(), total, first.currency(),
-                            low ? " — ⚠️ INSUFFICIENT / LOW (top up required)" : " (OK)"));
+                            "- %s Balance: %s %.2f %s%s\n",
+                            balance.provider(),
+                            low ? "❌" : "✅",
+                            total, first.currency(),
+                            low ? " (INSUFFICIENT / LOW - top up required)" : " (OK)"));
                 } else if (balance.error() != null) {
-                    sb.append("🟡 ").append(balance.provider()).append(" Balance: check failed (")
+                    sb.append("- ").append(balance.provider()).append(" Balance: ❌ check failed (")
                             .append(balance.error()).append(")\n");
                 }
             }
         } catch (Exception e) {
-            sb.append("• Provider balance unavailable\n");
+            sb.append("- Provider Balance: ❌ unavailable\n");
         }
 
         String text = sb.toString().trim();

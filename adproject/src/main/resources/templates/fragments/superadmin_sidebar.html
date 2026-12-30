@@ -16,60 +16,68 @@
             <span sec:authentication="name">Super Admin</span>
         </div>
         <ul class="menu-list">
-            <li>
-                <a th:href="@{/superadmin/home}">Dashboard</a>
+            <li class="sidebar-item">
+                <a class="sidebar-link" th:href="@{/superadmin/home}"><span>Dashboard</span></a>
             </li>
-            
-            <li>
-                <a th:href="@{/profile}">My Profile</a>
+
+            <!-- Collapsible: Platform -->
+            <li class="sidebar-group" id="navGroupSuperPlatform">
+                <button type="button" class="sidebar-group-btn" aria-expanded="false" aria-controls="submenuSuperPlatform">
+                    <span class="sidebar-group-title">
+                        <i class="fas fa-layer-group sidebar-group-icon" aria-hidden="true"></i>
+                        <span>Platform</span>
+                    </span>
+                    <svg class="sidebar-group-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <ul class="sidebar-submenu" id="submenuSuperPlatform">
+                    <li class="sidebar-subitem"><a class="sidebar-link" th:href="@{/superadmin/manage-courses}"><span>Courses</span></a></li>
+                    <li class="sidebar-subitem"><a class="sidebar-link" th:href="@{/superadmin/invite-admin}"><span>Invite Admin</span></a></li>
+                    <li class="sidebar-subitem"><a class="sidebar-link" th:href="@{/superadmin/announcements}"><span>Announcements</span></a></li>
+                </ul>
             </li>
-            
-            <!-- Super Admin Features -->
-            <li class="role-divider">
-                <strong class="section-label">Global Management</strong>
+
+            <!-- Collapsible: Monitoring & AI -->
+            <li class="sidebar-group" id="navGroupSuperMonitoring">
+                <button type="button" class="sidebar-group-btn" aria-expanded="false" aria-controls="submenuSuperMonitoring">
+                    <span class="sidebar-group-title">
+                        <i class="fas fa-heartbeat sidebar-group-icon" aria-hidden="true"></i>
+                        <span>Monitoring &amp; AI</span>
+                    </span>
+                    <svg class="sidebar-group-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <ul class="sidebar-submenu" id="submenuSuperMonitoring">
+                    <li class="sidebar-subitem"><a class="sidebar-link" th:href="@{/superadmin/monitoring}"><span>System Monitoring</span></a></li>
+                    <li class="sidebar-subitem"><a class="sidebar-link" th:href="@{/superadmin/ai-comments}"><span>AI Comment Check</span></a></li>
+                    <li class="sidebar-subitem"><a class="sidebar-link" th:href="@{/superadmin/ai-usage}"><span>AI Usage &amp; Cost</span></a></li>
+                </ul>
             </li>
-            <li>
-                <a th:href="@{/superadmin/manage-courses}">Manage Courses</a>
+
+            <!-- Collapsible: Switch Role -->
+            <li class="sidebar-group" id="navGroupSuperRoles">
+                <button type="button" class="sidebar-group-btn" aria-expanded="false" aria-controls="submenuSuperRoles">
+                    <span class="sidebar-group-title">
+                        <i class="fas fa-exchange-alt sidebar-group-icon" aria-hidden="true"></i>
+                        <span>Switch Role</span>
+                    </span>
+                    <svg class="sidebar-group-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <ul class="sidebar-submenu" id="submenuSuperRoles">
+                    <li class="sidebar-subitem"><a class="sidebar-link" th:href="@{/admin/home}"><span>Admin View</span></a></li>
+                    <li class="sidebar-subitem"><a class="sidebar-link" th:href="@{/lecturer/home}"><span>Assessor View</span></a></li>
+                </ul>
             </li>
-            <li>
-                <a th:href="@{/superadmin/invite-admin}">Invite Admin</a>
-            </li>
-            <li>
-                <a th:href="@{/superadmin/monitoring}">System Monitoring</a>
-            </li>
-            <li>
-                <a th:href="@{/superadmin/announcements}">Announcements</a>
-            </li>
-            <li>
-                <a th:href="@{/superadmin/ai-comments}">AI Comment Check</a>
-            </li>
-            <li>
-                <a th:href="@{/superadmin/ai-usage}">AI Usage &amp; Cost</a>
-            </li>
-            
-            <!-- Role Switching -->
-            <li class="role-divider">
-                <strong class="section-label">Switch Role</strong>
-            </li>
-            <li class="role-switch-link">
-                <a th:href="@{/admin/home}">Admin View</a>
-            </li>
-            <li class="role-switch-link">
-                <a th:href="@{/lecturer/home}">Assessor View</a>
-            </li>
-            
-            <!-- Logout -->
+
             <li class="logout-item">
-                <form th:action="@{/logout}" method="post" class="logout-form">
-                    <button type="submit" class="logout-btn">Logout</button>
-                </form>
+                <th:block th:replace="~{fragments/sidebar_account_menu :: account_menu}"></th:block>
             </li>
         </ul>
     </div>
 
+    <script th:src="@{/js/theme-switcher.js}"></script>
     <script th:src="@{/js/sidebar-toggle.js}"></script>
 
     <script th:src="@{/js/ui-core.js}" defer></script>
+    <script th:src="@{/js/desktop-download.js}" defer></script>
         <th:block th:replace="~{fragments/announcement_popup :: popup}"></th:block>
 </th:block>
 </body>

@@ -26,7 +26,7 @@ describe('Report submission instructions overflow, editor & independent submissi
             'src/main/resources/templates/student_submit_single.html',
         ]) {
             const html = read(tpl);
-            assert.match(html, /HtmlSanitizerUtil\)\.linkify\(assessment\.submissionInstructions\)/);
+            assert.match(html, /assessment\.getSubmissionInstructionsLinkified\(\)/);
             assert.match(html, /Opens:/);
         }
     });

@@ -197,3 +197,32 @@
         });
     }
 })();
+
+// Unified sidebar account dropdown toggle
+(function () {
+    document.addEventListener('click', function (event) {
+        const trigger = event.target.closest ? event.target.closest('.sidebar-account-trigger') : null;
+        if (trigger) {
+            const menu = trigger.closest('[data-account-menu]');
+            if (!menu) return;
+            const opening = !menu.classList.contains('is-open');
+            document.querySelectorAll('[data-account-menu].is-open').forEach(function (m) {
+                m.classList.remove('is-open');
+                const btn = m.querySelector('.sidebar-account-trigger');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            });
+            if (opening) {
+                menu.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+            }
+            return;
+        }
+        if (!event.target.closest || !event.target.closest('[data-account-menu]')) {
+            document.querySelectorAll('[data-account-menu].is-open').forEach(function (m) {
+                m.classList.remove('is-open');
+                const btn = m.querySelector('.sidebar-account-trigger');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
+})();
