@@ -198,17 +198,17 @@
     }
 })();
 
-// Unified sidebar account dropdown toggle
+// Unified account dropdown toggle (topbar & sidebar)
 (function () {
     document.addEventListener('click', function (event) {
-        const trigger = event.target.closest ? event.target.closest('.sidebar-account-trigger') : null;
+        const trigger = event.target.closest ? event.target.closest('.topbar-account-trigger, .sidebar-account-trigger') : null;
         if (trigger) {
             const menu = trigger.closest('[data-account-menu]');
             if (!menu) return;
             const opening = !menu.classList.contains('is-open');
             document.querySelectorAll('[data-account-menu].is-open').forEach(function (m) {
                 m.classList.remove('is-open');
-                const btn = m.querySelector('.sidebar-account-trigger');
+                const btn = m.querySelector('.topbar-account-trigger, .sidebar-account-trigger');
                 if (btn) btn.setAttribute('aria-expanded', 'false');
             });
             if (opening) {
@@ -220,7 +220,16 @@
         if (!event.target.closest || !event.target.closest('[data-account-menu]')) {
             document.querySelectorAll('[data-account-menu].is-open').forEach(function (m) {
                 m.classList.remove('is-open');
-                const btn = m.querySelector('.sidebar-account-trigger');
+                const btn = m.querySelector('.topbar-account-trigger, .sidebar-account-trigger');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('[data-account-menu].is-open').forEach(function (m) {
+                m.classList.remove('is-open');
+                const btn = m.querySelector('.topbar-account-trigger, .sidebar-account-trigger');
                 if (btn) btn.setAttribute('aria-expanded', 'false');
             });
         }

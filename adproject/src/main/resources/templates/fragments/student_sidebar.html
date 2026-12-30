@@ -14,10 +14,6 @@
         <h2>IAMS</h2>
     </div>
 
-    <div class="user-profile">
-        <span sec:authentication="name"></span>
-    </div>
-
     <ul class="menu-list">
         <!-- Consistent Course Switcher -->
         <li class="sidebar-item" th:if="${managedCourses != null && !managedCourses.isEmpty()}">
@@ -62,7 +58,10 @@
         </li>
 
         <li class="logout-item">
-            <th:block th:replace="~{fragments/sidebar_account_menu :: account_menu}"></th:block>
+            <form th:action="@{/logout}" method="post">
+                <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
         </li>
     </ul>
 </div>

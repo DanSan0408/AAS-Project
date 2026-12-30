@@ -10,9 +10,6 @@
         <div class="logo">
             <h2>IAMS</h2>
         </div>
-        <div class="user-profile">
-            <span sec:authentication="name"></span>
-        </div>
         <ul class="menu-list">
             <!-- Consistent Course Switcher -->
             <li class="sidebar-item" th:if="${managedCourses != null && !managedCourses.isEmpty()}">
@@ -85,7 +82,10 @@
                             <div class="hotkey-guide-row"><kbd>Ctrl</kbd>+<kbd>&crarr;</kbd><span>Submit</span></div>
                         </div>
                     </div>
-                    <th:block th:replace="~{fragments/sidebar_account_menu :: account_menu}"></th:block>
+                    <form th:action="@{/logout}" method="post" class="sidebar-logout-form">
+                        <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <button type="submit" class="sidebar-link logout-btn"><span>Logout</span></button>
+                    </form>
                 </div>
             </li>
             
