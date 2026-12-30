@@ -2715,3 +2715,281 @@ html[data-theme="dark"] #btn-run-team-audit {
 .sidebar-account-logout {
     color: var(--ui-danger, #dc2626) !important;
 }
+
+/* ==========================================================================
+   Shared Collapsible Nested Sidebar Accordion (Matches Admin Sidebar)
+   ========================================================================== */
+.sidebar .sidebar-group {
+    margin: 0 0 6px;
+    list-style: none;
+}
+
+.sidebar .sidebar-group-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.sidebar .sidebar-group-btn:hover {
+    background: rgba(74, 0, 24, 0.06);
+    color: var(--ui-primary, #4A0018);
+    transform: translateX(3px);
+}
+
+.sidebar .sidebar-group-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sidebar .sidebar-group-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+}
+
+.sidebar .sidebar-group-arrow {
+    flex-shrink: 0;
+    transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0.72;
+}
+
+.sidebar .sidebar-group.is-open .sidebar-group-arrow {
+    transform: rotate(180deg);
+    opacity: 1;
+}
+
+.sidebar .sidebar-submenu {
+    list-style: none;
+    padding: 2px 0 2px 14px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease;
+}
+
+.sidebar .sidebar-group.is-open .sidebar-submenu {
+    max-height: 300px;
+    opacity: 1;
+}
+
+.sidebar .sidebar-subitem {
+    margin: 0 0 4px;
+    list-style: none;
+}
+
+.sidebar .sidebar-subitem a {
+    display: flex;
+    align-items: center;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.sidebar .sidebar-subitem a:hover {
+    transform: translateX(3px);
+}
+
+/* ==========================================================================
+   Smooth Topbar Account Pill & 3-Dot Theme Dropdown (Breadcrumb Bar)
+   ========================================================================== */
+.topbar-account-wrapper {
+    position: relative;
+    margin-left: auto;
+}
+
+.topbar-account-menu {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.topbar-account-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-border-strong, #cbd5e1);
+    background: var(--ui-bg-surface, #ffffff);
+    color: var(--ui-text-primary, #1e293b);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.topbar-account-trigger:hover {
+    border-color: var(--ui-primary, #4A0018);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+.topbar-account-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--ui-primary, #4A0018), var(--ui-primary-light, #6B0025));
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.topbar-account-name {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.topbar-account-caret {
+    opacity: 0.65;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.topbar-account-menu.is-open .topbar-account-caret {
+    transform: rotate(180deg);
+}
+
+.topbar-account-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 230px;
+    background: var(--ui-bg-surface, #ffffff);
+    color: var(--ui-text-body-color, #1e293b);
+    border: 1px solid var(--ui-border-strong, #cbd5e1);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+    z-index: 1500;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.18s ease;
+}
+
+.topbar-account-menu.is-open .topbar-account-dropdown {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    visibility: visible;
+}
+
+.topbar-theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--ui-border, #e5e7eb);
+}
+
+.topbar-theme-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ui-text-muted, #64748b);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.topbar-theme-dots.theme-segmented-control {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.topbar-theme-dots .theme-segment-btn {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    border: 2px solid var(--ui-border-strong, #94a3b8) !important;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+}
+
+.topbar-theme-dots .theme-segment-btn[data-theme-set="light"] { background: #F4F2EE !important; }
+.topbar-theme-dots .theme-segment-btn[data-theme-set="warm"] { background: #F0D9B5 !important; }
+.topbar-theme-dots .theme-segment-btn[data-theme-set="dark"] { background: #18181B !important; }
+
+.topbar-theme-dots .theme-segment-btn:hover {
+    transform: scale(1.14);
+}
+
+.topbar-theme-dots .theme-segment-btn.active {
+    border-color: var(--ui-primary, #4A0018) !important;
+    box-shadow: 0 0 0 3px rgba(248, 166, 23, 0.45) !important;
+    transform: scale(1.12);
+}
+
+.topbar-account-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--ui-text-body-color, #1e293b) !important;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: left;
+    box-sizing: border-box;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.topbar-account-item:hover {
+    background: var(--ui-bg-subtle, #f1f5f9);
+}
+
+.topbar-account-divider {
+    height: 1px;
+    background: var(--ui-border, #e5e7eb);
+    margin: 4px 6px;
+}
+
+.topbar-account-logout-form {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.topbar-account-logout {
+    color: var(--ui-danger, #dc2626) !important;
+}
