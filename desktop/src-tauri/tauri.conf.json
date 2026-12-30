@@ -27,7 +27,7 @@
   "bundle": {
     "active": true,
     "createUpdaterArtifacts": true,
-    "targets": "all",
+    "targets": ["dmg", "nsis", "appimage", "deb"],
     "icon": [
       "icons/icon.png"
     ]
@@ -37,7 +37,7 @@
       "active": true,
       "pubkey": "REPLACE_WITH_TAURI_SIGNER_PUBLIC_KEY",
       "endpoints": [
-        "https://github.com/DanSan0408/AAS-Project/releases/latest/download/latest.json"
+        "https://iams.utm.my/desktop/latest.json"
       ]
     }
   }

@@ -23,6 +23,7 @@ import com.capstone.adproject.model.Course;
 import com.capstone.adproject.model.Lecturer;
 import com.capstone.adproject.service.AlertingService;
 import com.capstone.adproject.service.DailyHealthReportService;
+import com.capstone.adproject.service.DesktopInstallerService;
 import com.capstone.adproject.service.AnnouncementService;
 import com.capstone.adproject.service.AssessmentCommentService;
 import com.capstone.adproject.service.CommentScanScheduler;
@@ -48,6 +49,9 @@ public class SuperAdminController {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private DailyHealthReportService dailyHealthReportService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private DesktopInstallerService desktopInstallerService;
+
     public SuperAdminController(SuperAdminService superAdminService, MonitoringService monitoringService,
                                 AlertingService alertingService, LegacyColumnCleanupMigrationRunner schemaGuard,
                                 AnnouncementService announcementService, AssessmentCommentService commentService,
@@ -72,7 +76,29 @@ public class SuperAdminController {
         if (dailyHealthReportService != null) {
             model.addAttribute("dailyReportSettings", dailyHealthReportService.getSettings());
         }
+        if (desktopInstallerService != null) {
+            model.addAttribute("desktopInstallers", desktopInstallerService.statusMap());
+        }
         return "superadmin_monitoring";
+    }
+
+    @PostMapping("/monitoring/desktop-installer/upload")
+    public String uploadDesktopInstaller(
+            @RequestParam("os") String os,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+            RedirectAttributes redirectAttributes) {
+        if (desktopInstallerService == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Desktop installer service is not available.");
+            return "redirect:/superadmin/monitoring";
+        }
+        try {
+            var stored = desktopInstallerService.storeInstaller(os, file);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Uploaded desktop installer: " + stored.getFileName());
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Upload failed: " + e.getMessage());
+        }
+        return "redirect:/superadmin/monitoring";
     }
 
     @PostMapping("/monitoring/daily-report/save")

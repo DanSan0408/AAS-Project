@@ -44,7 +44,7 @@ public class AnnouncementAdvice {
     private final AnnouncementService announcementService;
     private final CourseScopeService courseScopeService;
 
-    @Value("${app.desktop.releases-url:https://github.com/DanSan0408/AAS-Project/releases/latest}")
+    @Value("${app.desktop.releases-url:/desktop/download/mac}")
     private String desktopReleasesUrl;
 
     @ModelAttribute("desktopReleasesUrl")
