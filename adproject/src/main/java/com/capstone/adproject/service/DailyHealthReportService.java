@@ -327,17 +327,19 @@ public class DailyHealthReportService {
             if (balance != null && balance.supported()) {
                 BigDecimal lowThreshold = aiUsageSettingsService.lowBalanceAlert();
                 if (balance.balances() != null && !balance.balances().isEmpty()) {
-                    AiServiceClient.Amount first = balance.balances().get(0);
-                    double total = first.total() != null ? first.total() : 0.0;
-                    boolean low = Boolean.FALSE.equals(balance.available())
-                            || total <= 0.0
-                            || (lowThreshold != null && total < lowThreshold.doubleValue());
-                    sb.append(String.format(Locale.ROOT,
-                            "- %s Balance: %s %.2f %s%s\n",
-                            balance.provider(),
-                            low ? "❌" : "✅",
-                            total, first.currency(),
-                            low ? " (INSUFFICIENT / LOW - top up required)" : " (OK)"));
+                    AiServiceClient.Amount primary = AiBudgetWatcher.selectPrimaryBalance(balance.balances());
+                    if (primary != null) {
+                        double total = primary.total() != null ? primary.total() : 0.0;
+                        boolean low = Boolean.FALSE.equals(balance.available())
+                                || total <= 0.0
+                                || (lowThreshold != null && total < lowThreshold.doubleValue());
+                        sb.append(String.format(Locale.ROOT,
+                                "- %s Balance: %s %.2f %s%s\n",
+                                balance.provider(),
+                                low ? "❌" : "✅",
+                                total, primary.currency(),
+                                low ? " (INSUFFICIENT / LOW - top up required)" : " (OK)"));
+                    }
                 } else if (balance.error() != null) {
                     sb.append("- ").append(balance.provider()).append(" Balance: ❌ check failed (")
                             .append(balance.error()).append(")\n");

@@ -144,8 +144,48 @@
                         </div>
                     </form>
                     <form th:action="@{/superadmin/monitoring/daily-report/send-now}" method="post" style="display: inline-block;">
-                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                         <button type="submit" class="btn btn-secondary">Send Summary Now</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Self-Hosted Desktop App Installers -->
+            <section aria-labelledby="desktopInstallersTitle" th:if="${desktopInstallers != null}">
+                <h2 id="desktopInstallersTitle" class="mon-section-title">Desktop App Installers (Direct Download)</h2>
+                <div class="mon-panel">
+                    <p class="mon-note">
+                        Upload installers here so users download directly from IAMS (macOS <code>.dmg</code>, Windows <code>.exe</code>, Linux <code>.AppImage</code>/<code>.deb</code>) without GitHub Releases.
+                    </p>
+                    <ul class="mon-channels" style="margin-bottom: 14px;">
+                        <li th:each="entry : ${desktopInstallers}">
+                            <span class="mon-dot" th:classappend="${entry.value.available} ? 'mon-up' : 'mon-warn'"></span>
+                            <strong th:text="${entry.key == 'mac' ? 'macOS (.dmg)' : (entry.key == 'win' ? 'Windows (.exe)' : 'Linux (.AppImage / .deb)')}">macOS</strong>:
+                            <span th:if="${entry.value.available}">
+                                <span th:text="${entry.value.filename}">IAMS-macOS.dmg</span>
+                                (<span th:text="${entry.value.sizeMbText()}">0.0 MB</span>)
+                                &mdash; <a th:href="@{/desktop/download/{os}(os=${entry.key})}">Test download</a>
+                            </span>
+                            <span th:unless="${entry.value.available}">not uploaded yet</span>
+                        </li>
+                    </ul>
+                    <form th:action="@{/superadmin/monitoring/desktop-installer/upload}" method="post" enctype="multipart/form-data"
+                          style="display: flex; flex-wrap: wrap; gap: 12px; align-items: end;">
+                        <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <div>
+                            <label for="installerOs" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Platform</label>
+                            <select id="installerOs" name="os" style="padding: 8px 10px; border-radius: 6px; border: 1px solid var(--ui-border-strong, #cbd5e1);">
+                                <option value="mac">macOS (.dmg)</option>
+                                <option value="win">Windows (.exe)</option>
+                                <option value="linux">Linux (.AppImage / .deb)</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1 1 240px;">
+                            <label for="installerFile" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px;">Installer File</label>
+                            <input type="file" id="installerFile" name="file" accept=".dmg,.exe,.msi,.AppImage,.deb" required
+                                   style="width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--ui-border-strong, #cbd5e1);" />
+                        </div>
+                        <button type="submit" class="btn btn-primary">Upload Installer</button>
                     </form>
                 </div>
             </section>

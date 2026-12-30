@@ -142,7 +142,7 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.FORWARD, DispatcherType.ASYNC).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS).permitAll()
                 .requestMatchers("/", "/login", "/favicon.ico", "/actuator/health", "/css/**", "/js/**", "/images/**",
-                    "/forgot_password", "/reset_password/**", "/csp-violations", "/error", "/error/**",
+                    "/desktop/**", "/forgot_password", "/reset_password/**", "/csp-violations", "/error", "/error/**",
                     "/oauth2/authorization/**", "/login/oauth2/code/**").permitAll()
                 .requestMatchers("/superadmin/**").hasRole("SUPER_ADMIN")
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN") // Super Admin can access admin pages
