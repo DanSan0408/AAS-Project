@@ -136,6 +136,28 @@ class AiBudgetWatcherTest {
     }
 
     @Test
+    void multiCurrencyOrderFlipDoesNotTriggerFalseAlertsOrResetLatch() {
+        AiBudgetWatcher w = watcher(null, "0.25");
+        // CNY is 0.0 while USD has sufficient funds: order flips between calls must never warn
+        when(client.providerBalance()).thenReturn(new Balance("deepseek", true, true,
+                List.of(new Amount("CNY", 0.0, 0.0, 0.0), new Amount("USD", 5.0, 0.0, 5.0)), null));
+        w.check();
+        when(client.providerBalance()).thenReturn(new Balance("deepseek", true, true,
+                List.of(new Amount("USD", 5.0, 0.0, 5.0), new Amount("CNY", 0.0, 0.0, 0.0)), null));
+        w.check();
+        verify(alerting, never()).notifyAll(anyString(), anyString());
+
+        // When all currencies are depleted, flipping order only warns once
+        when(client.providerBalance()).thenReturn(new Balance("deepseek", true, false,
+                List.of(new Amount("CNY", 0.0, 0.0, 0.0), new Amount("USD", 0.0, 0.0, 0.0)), null));
+        w.check();
+        when(client.providerBalance()).thenReturn(new Balance("deepseek", true, false,
+                List.of(new Amount("USD", 0.0, 0.0, 0.0), new Amount("CNY", 0.0, 0.0, 0.0)), null));
+        w.check();
+        verify(alerting, times(1)).notifyAll(org.mockito.ArgumentMatchers.contains("balance is low"), anyString());
+    }
+
+    @Test
     void anAccountThatIsOutOfFundsWarnsEvenIfTheNumberLooksFine() {
         AiBudgetWatcher w = watcher(null, "5");
         balance(100.0, false);

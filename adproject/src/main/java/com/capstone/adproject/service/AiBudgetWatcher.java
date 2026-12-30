@@ -88,22 +88,44 @@ public class AiBudgetWatcher {
         }
         AiServiceClient.Balance balance = client.providerBalance();
         if (!balance.supported() || balance.error() != null || balance.balances() == null || balance.balances().isEmpty()) return;
-        AiServiceClient.Amount first = balance.balances().get(0);
-        if (first.total() == null) return;
-        boolean low = first.total() < lowBalance.doubleValue() || Boolean.FALSE.equals(balance.available());
-        java.time.Instant now = java.time.Instant.now();
+        AiServiceClient.Amount primary = selectPrimaryBalance(balance.balances());
+        if (primary == null || primary.total() == null) return;
+        boolean low = primary.total() < lowBalance.doubleValue() || Boolean.FALSE.equals(balance.available());
+        java.time.Instant now = clock.instant();
         boolean inCooldown = lowBalanceLastSentAt != null
                 && java.time.Duration.between(lowBalanceLastSentAt, now).compareTo(LOW_BALANCE_COOLDOWN) < 0;
         if (low && !lowBalanceSent && !inCooldown) {
             lowBalanceSent = true;
             lowBalanceLastSentAt = now;
             alerting.notifyAll("[AI budget] AI account balance is low",
-                    "The " + balance.provider() + " balance is " + first.total() + " " + first.currency() + ", below the alert level of "
+                    "The " + balance.provider() + " balance is " + primary.total() + " " + primary.currency() + ", below the alert level of "
                             + lowBalance.toPlainString() + ". AI features fall back to calculated results when it runs out. Top up the account.");
         } else if (!low) {
-            lowBalanceSent = false;   // topped up: the next drop warns again
+            lowBalanceSent = false;   // genuinely topped up: the next drop warns again
             lowBalanceLastSentAt = null;
         }
+    }
+
+    /**
+     * DeepSeek can return multiple currencies (e.g. CNY and USD) in non-deterministic order.
+     * Pick the currency with the highest balance (preferring USD on ties) so flipping order
+     * between calls never causes false low-balance alerts or resets the latch.
+     */
+    static AiServiceClient.Amount selectPrimaryBalance(java.util.List<AiServiceClient.Amount> balances) {
+        AiServiceClient.Amount best = null;
+        for (AiServiceClient.Amount item : balances) {
+            if (item == null || item.total() == null) continue;
+            if (best == null) {
+                best = item;
+            } else if (item.total() > best.total()) {
+                best = item;
+            } else if (Double.compare(item.total(), best.total()) == 0
+                    && "USD".equalsIgnoreCase(item.currency())
+                    && !"USD".equalsIgnoreCase(best.currency())) {
+                best = item;
+            }
+        }
+        return best;
     }
 
     void purgeOnceADay() {
