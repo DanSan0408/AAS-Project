@@ -45,46 +45,29 @@
 
         <li>
             <a th:href="@{/student/submissions}">
-                <i class="fas fa-file-upload"></i> Report Submissions
+                <i class="fas fa-file-upload"></i> Reports
             </a>
         </li>
 
         <li>
             <a th:href="@{/student/assessments}">
-                <i class="fas fa-tasks"></i> Peer &amp; Self Assessments
+                <i class="fas fa-tasks"></i> Peer &amp; Self
             </a>
         </li>
 
         <li>
             <a th:href="@{/student/comments}">
-                <i class="fas fa-comments"></i> My Comments
+                <i class="fas fa-comments"></i> Comments
             </a>
         </li>
 
-        <li>
-            <a th:href="@{/profile}">
-                <i class="fas fa-user"></i> My Profile
-            </a>
-        </li>
-
-        <li th:if="${desktopReleasesUrl != null and !#strings.isEmpty(desktopReleasesUrl)}"
-            data-desktop-download>
-            <a th:href="${desktopReleasesUrl}" target="_blank" rel="noopener noreferrer">
-                <i data-desktop-icon class="fas fa-desktop"></i> <span data-desktop-label>Desktop App</span>
-            </a>
-        </li>
-            
         <li class="logout-item">
-            <form th:action="@{/logout}" method="post">
-                <button type="submit" class="logout-btn">
-                    Logout
-                </button>
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-            </form>
+            <th:block th:replace="~{fragments/sidebar_account_menu :: account_menu}"></th:block>
         </li>
     </ul>
 </div>
 
+<script th:src="@{/js/theme-switcher.js}"></script>
 <script th:src="@{/js/sidebar-toggle.js}"></script>
 
 <script th:src="@{/js/ui-core.js}" defer></script>

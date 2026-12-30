@@ -26,9 +26,9 @@ WINDOW_SECONDS = 600
 MAX_PER_WINDOW = 20
 
 
-def _coalesce_for(kind: str) -> int:
-    lower = (kind or "").lower()
-    if "http402" in lower or "billing" in lower or "balance" in lower:
+def _coalesce_for(kind: str, text: str = "") -> int:
+    combined = f"{kind or ''} {text or ''}".lower()
+    if "402" in combined or "billing" in combined or "balance" in combined or "insufficient" in combined:
         return BILLING_COALESCE_SECONDS
     return COALESCE_SECONDS
 
@@ -75,7 +75,7 @@ class Alerter:
             now = self._clock()
             self._sample[kind] = text
             last = self._last_sent.get(kind)
-            cooldown = _coalesce_for(kind)
+            cooldown = _coalesce_for(kind, text)
             due = last is None or now - last >= cooldown
             if due and self._flood_allows(now):
                 message = text
@@ -101,7 +101,7 @@ class Alerter:
         with self._lock:
             now = self._clock()
             for kind, count in list(self._suppressed.items()):
-                if count > 0 and now - self._last_sent.get(kind, 0) >= _coalesce_for(kind) and self._flood_allows(now):
+                if count > 0 and now - self._last_sent.get(kind, 0) >= _coalesce_for(kind, self._sample.get(kind, "")) and self._flood_allows(now):
                     messages.append(f"{self._sample.get(kind, kind)}\n+{count} more like this since the last alert")
                     self._suppressed[kind] = 0
                     self._last_sent[kind] = now

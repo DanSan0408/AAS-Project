@@ -34,6 +34,8 @@ public class AiBudgetWatcher {
     private final Set<String> alreadySent = new HashSet<>();
     private boolean lowBalanceSent;
     private BigDecimal lowBalanceSentFor;
+    private java.time.Instant lowBalanceLastSentAt;
+    private static final java.time.Duration LOW_BALANCE_COOLDOWN = java.time.Duration.ofHours(24);
     private LocalDate lastPurge;
     Clock clock = Clock.systemUTC();
 
@@ -79,22 +81,28 @@ public class AiBudgetWatcher {
     void checkBalance() {
         BigDecimal lowBalance = settings.lowBalanceAlert();
         if (lowBalance == null) return;
-        if (!lowBalance.equals(lowBalanceSentFor)) {   // a new level starts afresh
+        if (lowBalanceSentFor == null || lowBalance.compareTo(lowBalanceSentFor) != 0) {
             lowBalanceSent = false;
             lowBalanceSentFor = lowBalance;
+            lowBalanceLastSentAt = null;
         }
         AiServiceClient.Balance balance = client.providerBalance();
         if (!balance.supported() || balance.error() != null || balance.balances() == null || balance.balances().isEmpty()) return;
         AiServiceClient.Amount first = balance.balances().get(0);
         if (first.total() == null) return;
         boolean low = first.total() < lowBalance.doubleValue() || Boolean.FALSE.equals(balance.available());
-        if (low && !lowBalanceSent) {
+        java.time.Instant now = java.time.Instant.now();
+        boolean inCooldown = lowBalanceLastSentAt != null
+                && java.time.Duration.between(lowBalanceLastSentAt, now).compareTo(LOW_BALANCE_COOLDOWN) < 0;
+        if (low && !lowBalanceSent && !inCooldown) {
             lowBalanceSent = true;
+            lowBalanceLastSentAt = now;
             alerting.notifyAll("[AI budget] AI account balance is low",
                     "The " + balance.provider() + " balance is " + first.total() + " " + first.currency() + ", below the alert level of "
                             + lowBalance.toPlainString() + ". AI features fall back to calculated results when it runs out. Top up the account.");
         } else if (!low) {
             lowBalanceSent = false;   // topped up: the next drop warns again
+            lowBalanceLastSentAt = null;
         }
     }
 

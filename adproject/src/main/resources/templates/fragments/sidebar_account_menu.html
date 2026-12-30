@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<th:block th:fragment="account_menu">
+    <div class="sidebar-account-menu" data-account-menu>
+        <button type="button" class="sidebar-account-trigger" aria-expanded="false" aria-haspopup="true">
+            <span class="sidebar-account-avatar" aria-hidden="true"><i class="fas fa-user-circle"></i></span>
+            <span class="sidebar-account-name" sec:authentication="name">Account</span>
+            <i class="fas fa-chevron-up sidebar-account-caret" aria-hidden="true"></i>
+        </button>
+
+        <div class="sidebar-account-dropdown" role="menu">
+            <div class="sidebar-theme-row" role="group" aria-label="Theme">
+                <span class="sidebar-theme-label">Theme</span>
+                <div class="sidebar-theme-dots">
+                    <button type="button" class="theme-pill-btn theme-dot-btn dot-light" data-theme-set="light" title="Light theme" aria-label="Light theme"></button>
+                    <button type="button" class="theme-pill-btn theme-dot-btn dot-warm" data-theme-set="warm" title="Warm theme" aria-label="Warm theme"></button>
+                    <button type="button" class="theme-pill-btn theme-dot-btn dot-dark" data-theme-set="dark" title="Dark theme" aria-label="Dark theme"></button>
+                </div>
+            </div>
+
+            <a th:href="@{/profile}" class="sidebar-account-item" role="menuitem">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+
+            <a th:if="${desktopReleasesUrl != null and !#strings.isEmpty(desktopReleasesUrl)}"
+               th:href="${desktopReleasesUrl}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="sidebar-account-item"
+               data-desktop-download
+               role="menuitem">
+                <i data-desktop-icon class="fas fa-desktop"></i>
+                <span data-desktop-label>Download Desktop App</span>
+            </a>
+
+            <form th:action="@{/logout}" method="post" class="sidebar-account-logout-form">
+                <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <button type="submit" class="sidebar-account-item sidebar-account-logout" role="menuitem">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

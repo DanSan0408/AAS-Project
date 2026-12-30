@@ -32,7 +32,7 @@
                 </div>
             </li>
             <li class="sidebar-item"><a class="sidebar-link" href="/admin/home"><span>Dashboard</span></a></li>
-            <li class="sidebar-item"><a class="sidebar-link" href="/admin/manage-users"><span>Manage Users</span></a></li>
+            <li class="sidebar-item"><a class="sidebar-link" href="/admin/manage-users"><span>Users</span></a></li>
             
             <!-- Collapsible: Course & Rubrics Management -->
             <li class="sidebar-group" id="navGroupCourseRubrics">
@@ -66,23 +66,13 @@
                 </ul>
             </li>
 
-            <li class="sidebar-item">
-                <a class="sidebar-link" th:href="@{/profile}"><span>My Profile</span></a>
-            </li>
             <li class="sidebar-item" sec:authorize="hasRole('ROLE_LECTURER')">
-                <a th:href="@{/lecturer/home}" class="sidebar-link"><span>Switch to Assessor</span></a>
-            </li>
-            <li class="sidebar-item"
-                th:if="${desktopReleasesUrl != null and !#strings.isEmpty(desktopReleasesUrl)}"
-                data-desktop-download>
-                <a th:href="${desktopReleasesUrl}" target="_blank" rel="noopener noreferrer" class="sidebar-link">
-                    <i data-desktop-icon class="fas fa-desktop"></i> <span data-desktop-label>Desktop App</span>
-                </a>
+                <a th:href="@{/lecturer/home}" class="sidebar-link"><span>Assessor View</span></a>
             </li>
             <li class="sidebar-item" sec:authorize="hasRole('ROLE_SUPER_ADMIN')">
-                <a th:href="@{/superadmin/home}" class="sidebar-link"><span>Back to Super Admin</span></a>
+                <a th:href="@{/superadmin/home}" class="sidebar-link"><span>Super Admin</span></a>
             </li>
-            <!-- Consistent Logout & Hotkey Guide Row -->
+            <!-- Unified Account Menu & Hotkey Guide -->
             <li class="sidebar-item logout-item">
                 <div class="sidebar-footer-row">
                     <div class="hotkey-guide-anchor">
@@ -95,9 +85,7 @@
                             <div class="hotkey-guide-row"><kbd>Ctrl</kbd>+<kbd>&crarr;</kbd><span>Submit</span></div>
                         </div>
                     </div>
-                    <form th:action="@{/logout}" method="post" class="sidebar-logout-form">
-                        <button type="submit" class="sidebar-link logout-btn"><span>Logout</span></button>
-                    </form>
+                    <th:block th:replace="~{fragments/sidebar_account_menu :: account_menu}"></th:block>
                 </div>
             </li>
             

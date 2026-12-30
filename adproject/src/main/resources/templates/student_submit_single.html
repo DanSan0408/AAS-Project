@@ -102,7 +102,7 @@
                 <div th:if="${assessment.submissionInstructions != null and !#strings.isEmpty(assessment.submissionInstructions)}" 
                      class="simple-instructions-box">
                     <i class="fas fa-info-circle"></i>
-                    <span class="instructions-content" th:utext="${T(com.capstone.adproject.util.HtmlSanitizerUtil).linkify(assessment.submissionInstructions)}">Instructions text</span>
+                    <span class="instructions-content" th:utext="${assessment.getSubmissionInstructionsLinkified()}">Instructions text</span>
                 </div>
 
                 <!-- Multi-assessment Shared Report Info Banner -->

@@ -533,6 +533,10 @@ public class Assessment {
         return submissionInstructions;
     }
 
+    public String getSubmissionInstructionsLinkified() {
+        return com.capstone.adproject.util.HtmlSanitizerUtil.linkify(submissionInstructions);
+    }
+
     public void setSubmissionInstructions(String submissionInstructions) {
         this.submissionInstructions = submissionInstructions;
     }
