@@ -84,6 +84,7 @@ public class AiBudgetWatcher {
         if (lowBalanceSentFor == null || lowBalance.compareTo(lowBalanceSentFor) != 0) {
             lowBalanceSent = false;
             lowBalanceSentFor = lowBalance;
+            lowBalanceLastSentAt = null;
         }
         AiServiceClient.Balance balance = client.providerBalance();
         if (!balance.supported() || balance.error() != null || balance.balances() == null || balance.balances().isEmpty()) return;

@@ -36,7 +36,7 @@
             </a>
 
             <form th:action="@{/logout}" method="post" class="sidebar-account-logout-form">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                 <button type="submit" class="sidebar-account-item sidebar-account-logout" role="menuitem">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Logout</span>
