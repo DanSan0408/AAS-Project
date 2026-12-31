@@ -129,7 +129,7 @@ public class SecurityConfig {
             .cors(withDefaults())
             // Disable CSRF for the CSP report endpoint, as it's a browser-sent POST without a token
             .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/csp-violations"))
+                .ignoringRequestMatchers("/csp-violations", "/desktop/internal/upload"))
         //authenticate and authorize
             .authenticationProvider(daoAuthenticationProvider())
             .exceptionHandling(exceptions -> exceptions

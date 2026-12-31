@@ -28,6 +28,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       APP_UPLOAD_SUBMISSIONS_DIR: /app/uploads/submissions
+      APP_DESKTOP_DOWNLOADS_DIR: /app/uploads/desktop
       LOGGING_FILE_PATH: /app/logs
       LOGGING_FILE_NAME: /app/logs/application.log
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/aas_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC

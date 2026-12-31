@@ -1019,7 +1019,12 @@ public class AdminController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
-        Resource resource = assessmentSubmissionService.getSubmissionFileResource(submission);
+        Resource resource;
+        try {
+            resource = assessmentSubmissionService.getSubmissionFileResource(submission);
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode()).build();
+        }
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + submission.getOriginalFileName() + "\"")

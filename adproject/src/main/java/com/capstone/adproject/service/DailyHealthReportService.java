@@ -48,6 +48,9 @@ public class DailyHealthReportService {
     private final DailyReportSettingsRepository settingsRepository;
     private final JdbcTemplate jdbcTemplate;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private DesktopInstallerService desktopInstallerService;
+
     @Value("${app.daily-report.enabled:true}")
     private boolean defaultEnabled;
 
@@ -347,6 +350,25 @@ public class DailyHealthReportService {
             }
         } catch (Exception e) {
             sb.append("- Provider Balance: ❌ unavailable\n");
+        }
+
+        // 5. Desktop App Installers
+        if (desktopInstallerService != null) {
+            sb.append("\n5. DESKTOP APP INSTALLERS\n");
+            var installers = desktopInstallerService.statusMap();
+            for (var entry : installers.entrySet()) {
+                var info = entry.getValue();
+                String label = switch (entry.getKey()) {
+                    case "mac" -> "macOS (.dmg)";
+                    case "win" -> "Windows (.exe)";
+                    default -> "Linux (.AppImage)";
+                };
+                if (info.available()) {
+                    sb.append("- ").append(label).append(": ✅ Ready (").append(info.sizeMbText()).append(")\n");
+                } else {
+                    sb.append("- ").append(label).append(": ❌ Not uploaded\n");
+                }
+            }
         }
 
         String text = sb.toString().trim();

@@ -96,7 +96,9 @@ public class FileStorageService {
             if (resource.exists() && resource.isReadable()) {
                 return resource;
             } else {
-                throw new RuntimeException("File not found or not readable: " + relativePath);
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND,
+                        "File not found or not readable: " + relativePath);
             }
         } catch (MalformedURLException e) {
             throw new RuntimeException("Malformed file path: " + relativePath, e);
