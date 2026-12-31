@@ -35,12 +35,24 @@ public class DesktopDownloadController {
 
     private final DesktopInstallerService installerService;
     private final String uploadSecret;
+    private final String fallbackSecret;
 
     public DesktopDownloadController(
             DesktopInstallerService installerService,
-            @Value("${app.desktop.upload-secret:}") String uploadSecret) {
+            @Value("${app.desktop.upload-secret:}") String uploadSecret,
+            @Value("${app.ai-service.secret:}") String aiServiceSecret) {
         this.installerService = installerService;
         this.uploadSecret = uploadSecret != null ? uploadSecret.trim() : "";
+        this.fallbackSecret = aiServiceSecret != null ? aiServiceSecret.trim() : "";
+    }
+
+    private boolean isAuthorizedSecret(String provided) {
+        if (provided == null || provided.isBlank()) return false;
+        byte[] given = provided.trim().getBytes(StandardCharsets.UTF_8);
+        if (!uploadSecret.isEmpty() && MessageDigest.isEqual(uploadSecret.getBytes(StandardCharsets.UTF_8), given)) {
+            return true;
+        }
+        return !fallbackSecret.isEmpty() && MessageDigest.isEqual(fallbackSecret.getBytes(StandardCharsets.UTF_8), given);
     }
 
     @GetMapping("/download/{os}")
@@ -91,10 +103,7 @@ public class DesktopDownloadController {
             @RequestHeader(value = "X-Desktop-Upload-Secret", required = false) String providedSecret,
             @RequestParam("os") String os,
             @RequestParam("file") MultipartFile file) {
-        if (uploadSecret.isEmpty() || providedSecret == null
-                || !MessageDigest.isEqual(
-                        uploadSecret.getBytes(StandardCharsets.UTF_8),
-                        providedSecret.trim().getBytes(StandardCharsets.UTF_8))) {
+        if (!isAuthorizedSecret(providedSecret)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Unauthorized"));
         }
