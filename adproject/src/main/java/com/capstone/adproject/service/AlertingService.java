@@ -75,6 +75,9 @@ public class AlertingService {
     @Value("${adproject.alerts.environment-label:production}")
     private String environmentLabel;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private DesktopInstallerService desktopInstallerService;
+
     // Last observed value per counter, to compute the increase between two checks
     private final ConcurrentMap<String, Double> lastObservedCounts = new ConcurrentHashMap<>();
     // Last observed level per health check, so only changes are announced
@@ -101,7 +104,17 @@ public class AlertingService {
     @EventListener(ApplicationReadyEvent.class)
     public void announceStartup() {
         if (alertsEnabled && isTelegramConfigured()) {
-            sendTelegram("IAMS (" + environmentLabel + ") started and is accepting requests.");
+            StringBuilder startup = new StringBuilder();
+            startup.append("IAMS (").append(environmentLabel).append(") started\n");
+            startup.append("- Web App: ✅ Running and accepting requests");
+            if (desktopInstallerService != null) {
+                var map = desktopInstallerService.statusMap();
+                startup.append("\n- Desktop App: ")
+                        .append("macOS ").append(map.get("mac").available() ? "✅" : "❌")
+                        .append(" | Windows ").append(map.get("win").available() ? "✅" : "❌")
+                        .append(" | Linux ").append(map.get("linux").available() ? "✅" : "❌");
+            }
+            sendTelegram(startup.toString());
         }
     }
 

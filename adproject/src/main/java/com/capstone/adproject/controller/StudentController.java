@@ -854,7 +854,12 @@ public class StudentController {
         }
 
         var submission = submissionOpt.get();
-        Resource resource = assessmentSubmissionService.getSubmissionFileResource(submission);
+        Resource resource;
+        try {
+            resource = assessmentSubmissionService.getSubmissionFileResource(submission);
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode()).build();
+        }
 
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
