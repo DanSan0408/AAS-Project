@@ -12,12 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Notify Telegram that desktop rebuild started
-        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && (secrets.TELEGRAM_DEPLOY_CHAT_ID != '' || secrets.TELEGRAM_ALERT_CHAT_ID != '') }}
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_DEPLOY_CHAT_ID || secrets.TELEGRAM_ALERT_CHAT_ID }}
           SHA_SHORT: ${{ github.sha }}
         run: |
+          if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
+            echo "Telegram secrets not set; skipping start notification."
+            exit 0
+          fi
           MSG=$(printf "IAMS Desktop Rebuild Started\n- Commit: %s\n- Targets: macOS (.dmg), Windows (.exe), Linux (.AppImage)" "${SHA_SHORT:0:7}")
           curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${CHAT_ID}" \
@@ -76,7 +79,6 @@ jobs:
         run: npm run build -- ${{ matrix.args }}
 
       - name: Push installer directly to IAMS server
-        if: ${{ secrets.DESKTOP_UPLOAD_SECRET != '' || secrets.AI_INTERNAL_SECRET != '' }}
         shell: bash
         env:
           APP_URL: ${{ vars.IAMS_APP_URL || 'https://iams.eduinnovax.com' }}
@@ -84,6 +86,10 @@ jobs:
           OS_KEY: ${{ matrix.os_key }}
           FILE_GLOB: ${{ matrix.file_glob }}
         run: |
+          if [ -z "$UPLOAD_SECRET" ]; then
+            echo "No DESKTOP_UPLOAD_SECRET or AI_INTERNAL_SECRET set; skipping upload."
+            exit 0
+          fi
           FILE_PATH=$(ls $FILE_GLOB | head -n 1)
           echo "Publishing $FILE_PATH to $APP_URL/desktop/internal/upload (os=$OS_KEY)"
           curl --fail-with-body -X POST "$APP_URL/desktop/internal/upload" \
@@ -97,13 +103,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Notify Telegram with desktop build result
-        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && (secrets.TELEGRAM_DEPLOY_CHAT_ID != '' || secrets.TELEGRAM_ALERT_CHAT_ID != '') }}
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_DEPLOY_CHAT_ID || secrets.TELEGRAM_ALERT_CHAT_ID }}
           RESULT: ${{ needs.build-desktop.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
+            exit 0
+          fi
           if [ "$RESULT" = "success" ]; then
             ICON="✅"
             STATUS="Ready for download"
